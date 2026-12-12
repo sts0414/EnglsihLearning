@@ -20,6 +20,14 @@ export function saveReview(state) {
   saveReviews(all)
 }
 
+// 更新某張卡的額外欄位（想了解、AI 例句…），會跟著複習進度同步到雲端
+export function updateReview(id, patch) {
+  const all = loadReviews()
+  const cur = all[id] || { id, interval: 0, ease: 2.5, reps: 0, lapses: 0, due: null, firstSeen: null }
+  all[id] = { ...cur, ...patch, updatedAt: new Date().toISOString() }
+  saveReviews(all)
+}
+
 // 標記／取消「已熟記」：已熟記的卡不會再進入複習
 export function setMastered(id, mastered) {
   const all = loadReviews()

@@ -161,3 +161,12 @@ button.link.danger { color: var(--danger); }
 }
 .mastered-btn.on { color: #059669; border-color: #a7f3d0; background: #ecfdf5; }
 button.link.mastered-link { align-self: center; font-size: 0.9rem; color: #059669; margin-bottom: 4px; }
+
+/* 想了解 + AI 例句 */
+.item-actions { flex-wrap: wrap; gap: 8px; }
+.want-btn {
+  min-height: 36px; padding: 0 12px; border-radius: 999px; cursor: pointer; font-size: 0.85rem;
+  background: var(--card); color: var(--muted); border: 1px solid var(--border);
+}
+.want-btn.on { color: #b45309; border-color: #fcd34d; background: #fffbeb; }
+.ai-tag { font-size: 0.7rem; font-style: normal; color: #fff; background: #8b5cf6; border-radius: 4px; padding: 0 5px; margin-right: 2px; }

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { loadCards, loadReviews, setMastered } from '../reviews.js'
+import { loadCards, loadReviews, setMastered, updateReview } from '../reviews.js'
+import { requestExample } from '../ai.js'
 import { scheduleSync } from '../sync.js'
 import { speak } from '../speak.js'
 
@@ -22,6 +23,27 @@ export default function WordList() {
     return () => window.removeEventListener('el:synced', reload)
   }, [])
 
+  // 「想了解」：標記後用 Claude 產生例句（每個字只產生一次，結果會同步）
+  const [busy, setBusy] = useState({}) // id -> 'loading' | 錯誤訊息
+  async function toggleWant(w) {
+    const r = reviews[w.id] || {}
+    const want = !r.want
+    updateReview(w.id, { want })
+    setReviews(loadReviews())
+    scheduleSync()
+    if (!want || w.example || r.aiExample) return
+    setBusy((b) => ({ ...b, [w.id]: 'loading' }))
+    try {
+      const out = await requestExample(w)
+      updateReview(w.id, { aiExample: out.example, aiExampleZh: out.exampleZh })
+      setReviews(loadReviews())
+      scheduleSync()
+      setBusy((b) => ({ ...b, [w.id]: undefined }))
+    } catch (e) {
+      setBusy((b) => ({ ...b, [w.id]: e.message }))
+    }
+  }
+
   function toggleMastered(w) {
     setMastered(w.id, !reviews[w.id]?.mastered)
     setReviews(loadReviews())
@@ -33,7 +55,11 @@ export default function WordList() {
     return words.filter(
       (w) =>
         (list === 'all' ||
-          (list === 'mastered' ? !!reviews[w.id]?.mastered : w.list === list)) &&
+          (list === 'mastered'
+            ? !!reviews[w.id]?.mastered
+            : list === 'want'
+              ? !!reviews[w.id]?.want
+              : w.list === list)) &&
         (!q ||
           w.word.toLowerCase().includes(q) ||
           w.zh.includes(q) ||
@@ -66,6 +92,7 @@ export default function WordList() {
           <option value="自訂">自訂</option>
           <option value="TSL">多益字 TSL</option>
           <option value="NGSL">常用字 NGSL</option>
+          <option value="want">想了解</option>
           <option value="mastered">已熟記</option>
         </select>
       </div>
@@ -88,7 +115,24 @@ export default function WordList() {
               </button>
             )}
             {w.exampleZh && <span className="example-zh">{w.exampleZh}</span>}
+            {!w.example && reviews[w.id]?.aiExample && (
+              <>
+                <button className="example example-btn" onClick={() => speak(reviews[w.id].aiExample)}>
+                  <span className="ai-tag">AI</span> {reviews[w.id].aiExample} <span className="spk">🔊</span>
+                </button>
+                <span className="example-zh">{reviews[w.id].aiExampleZh}</span>
+              </>
+            )}
+            {busy[w.id] === 'loading' && <span className="hint">AI 例句產生中…</span>}
+            {busy[w.id] && busy[w.id] !== 'loading' && <span className="error">{busy[w.id]}</span>}
             <div className="item-actions">
+              <button
+                className={`want-btn ${reviews[w.id]?.want ? 'on' : ''}`}
+                onClick={() => toggleWant(w)}
+                disabled={busy[w.id] === 'loading'}
+              >
+                {reviews[w.id]?.want ? '★ 想了解' : '☆ 想了解'}
+              </button>
               <button
                 className={`mastered-btn ${reviews[w.id]?.mastered ? 'on' : ''}`}
                 onClick={() => toggleMastered(w)}

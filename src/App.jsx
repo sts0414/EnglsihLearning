@@ -95,7 +95,7 @@ export default function App() {
           </a>
           （MIT）。
         </p>
-        <p>本站為個人學習用途，與 ETS 無關，未使用官方試題。</p>
+        <p>本站為個人學習用途，與 ETS 無關，未使用官方試題。標示「AI」的例句由 Anthropic Claude 產生，可能有錯誤。</p>
       </footer>
     </div>
   )
