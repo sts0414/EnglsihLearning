@@ -28,7 +28,8 @@ export default function WordList() {
         (!q ||
           w.word.toLowerCase().includes(q) ||
           w.zh.includes(q) ||
-          (w.example || '').toLowerCase().includes(q)),
+          (w.example || '').toLowerCase().includes(q) ||
+          (w.exampleZh || '').includes(q)),
     )
   }, [words, query, list])
 
@@ -66,6 +67,7 @@ export default function WordList() {
                 {w.example} <span className="spk">🔊</span>
               </button>
             )}
+            {w.exampleZh && <span className="example-zh">{w.exampleZh}</span>}
           </li>
         ))}
       </ul>

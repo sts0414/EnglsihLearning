@@ -57,3 +57,6 @@ create policy "own reviews" on public.review_states
   for all to authenticated
   using ((select auth.uid()) = user_id)
   with check ((select auth.uid()) = user_id);
+
+-- 例句中文翻譯欄位（2026-12 新增）
+alter table public.custom_words add column if not exists example_zh text not null default '';

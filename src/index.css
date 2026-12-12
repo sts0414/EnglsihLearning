@@ -152,3 +152,4 @@ button.link.danger { color: var(--danger); }
 .example-btn { font: inherit; font-size: 0.9rem; font-style: italic; color: var(--muted); }
 .word-btn { font: inherit; font-weight: 600; font-size: 1.1rem; }
 .spk { font-size: 0.8em; font-style: normal; opacity: 0.6; }
+.example-zh { color: var(--muted); font-size: 0.85rem; }

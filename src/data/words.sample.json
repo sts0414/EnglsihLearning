@@ -4,83 +4,95 @@
     "pos": "n./v.",
     "zh": "時間表；安排",
     "list": "NGSL",
-    "example": "The meeting has been scheduled for Friday afternoon."
+    "example": "The meeting has been scheduled for Friday afternoon.",
+    "exampleZh": "會議已排在星期五下午。"
   },
   {
     "word": "invoice",
     "pos": "n.",
     "zh": "發票；請款單",
     "list": "TSL",
-    "example": "Please send the invoice to our accounting department."
+    "example": "Please send the invoice to our accounting department.",
+    "exampleZh": "請把發票寄給我們的會計部門。"
   },
   {
     "word": "shipment",
     "pos": "n.",
     "zh": "貨運；運送的貨物",
     "list": "TSL",
-    "example": "The shipment is expected to arrive next Monday."
+    "example": "The shipment is expected to arrive next Monday.",
+    "exampleZh": "這批貨預計下星期一送達。"
   },
   {
     "word": "deadline",
     "pos": "n.",
     "zh": "截止期限",
     "list": "TSL",
-    "example": "We need to finish the report before the deadline."
+    "example": "We need to finish the report before the deadline.",
+    "exampleZh": "我們必須在截止期限前完成報告。"
   },
   {
     "word": "available",
     "pos": "adj.",
     "zh": "可用的；有空的",
     "list": "NGSL",
-    "example": "Is Mr. Chen available for a call this afternoon?"
+    "example": "Is Mr. Chen available for a call this afternoon?",
+    "exampleZh": "陳先生今天下午有空接電話嗎？"
   },
   {
     "word": "confirm",
     "pos": "v.",
     "zh": "確認",
     "list": "NGSL",
-    "example": "Could you confirm your reservation by email?"
+    "example": "Could you confirm your reservation by email?",
+    "exampleZh": "可以請您用電子郵件確認預約嗎？"
   },
   {
     "word": "department",
     "pos": "n.",
     "zh": "部門",
     "list": "NGSL",
-    "example": "She works in the marketing department."
+    "example": "She works in the marketing department.",
+    "exampleZh": "她在行銷部門工作。"
   },
   {
     "word": "inventory",
     "pos": "n.",
     "zh": "庫存；存貨清單",
     "list": "TSL",
-    "example": "The store checks its inventory every month."
+    "example": "The store checks its inventory every month.",
+    "exampleZh": "這家店每個月盤點一次庫存。"
   },
   {
     "word": "reimburse",
     "pos": "v.",
     "zh": "償還；報銷",
     "list": "TSL",
-    "example": "The company will reimburse your travel expenses."
+    "example": "The company will reimburse your travel expenses.",
+    "exampleZh": "公司會報銷你的差旅費用。"
   },
   {
     "word": "applicant",
     "pos": "n.",
     "zh": "申請人；應徵者",
     "list": "TSL",
-    "example": "Each applicant must submit a résumé by Friday."
+    "example": "Each applicant must submit a résumé by Friday.",
+    "exampleZh": "每位應徵者都必須在星期五前繳交履歷。"
   },
   {
     "word": "purchase",
     "pos": "n./v.",
     "zh": "購買",
     "list": "NGSL",
-    "example": "You can return the item within 30 days of purchase."
+    "example": "You can return the item within 30 days of purchase.",
+    "exampleZh": "購買後 30 天內可以退貨。"
   },
   {
     "word": "receipt",
     "pos": "n.",
     "zh": "收據",
     "list": "TSL",
-    "example": "Please keep your receipt in case you need a refund."
+    "example": "Please keep your receipt in case you need a refund.",
+    "exampleZh": "請保留收據，以便需要退款時使用。"
   }
 ]

@@ -137,6 +137,7 @@ export default function Review() {
                 {card.example} 🔊
               </div>
             )}
+            {card.exampleZh && <div className="example-zh">{card.exampleZh}</div>}
           </div>
         ) : (
           <div className="hint fc-tap">點卡片看答案</div>
