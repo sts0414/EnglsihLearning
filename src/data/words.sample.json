@@ -1,0 +1,14 @@
+[
+  { "word": "schedule", "pos": "n./v.", "zh": "時間表；安排", "list": "NGSL" },
+  { "word": "invoice", "pos": "n.", "zh": "發票；請款單", "list": "TSL" },
+  { "word": "shipment", "pos": "n.", "zh": "貨運；運送的貨物", "list": "TSL" },
+  { "word": "deadline", "pos": "n.", "zh": "截止期限", "list": "TSL" },
+  { "word": "available", "pos": "adj.", "zh": "可用的；有空的", "list": "NGSL" },
+  { "word": "confirm", "pos": "v.", "zh": "確認", "list": "NGSL" },
+  { "word": "department", "pos": "n.", "zh": "部門", "list": "NGSL" },
+  { "word": "inventory", "pos": "n.", "zh": "庫存；存貨清單", "list": "TSL" },
+  { "word": "reimburse", "pos": "v.", "zh": "償還；報銷", "list": "TSL" },
+  { "word": "applicant", "pos": "n.", "zh": "申請人；應徵者", "list": "TSL" },
+  { "word": "purchase", "pos": "n./v.", "zh": "購買", "list": "NGSL" },
+  { "word": "receipt", "pos": "n.", "zh": "收據", "list": "TSL" }
+]
