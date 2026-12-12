@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react'
 import Home from './components/Home.jsx'
 import WordList from './components/WordList.jsx'
 import CustomWords from './components/CustomWords.jsx'
+import Account, { useSyncState } from './components/Account.jsx'
+import { supabase } from './supabase.js'
+import { startAutoSync } from './sync.js'
 
 // 之後每完成一個功能，就把 ready 改成 true 並接上對應元件
 const PAGES = [
@@ -12,10 +15,25 @@ const PAGES = [
   { id: 'part5', label: 'Part 5 測驗', ready: false },
   { id: 'part2', label: 'Part 2 聽力', ready: false },
   { id: 'progress', label: '進度', ready: false },
+  { id: 'account', label: '帳號', ready: true },
 ]
 
 export default function App() {
   const [page, setPage] = useState('home')
+  const [session, setSession] = useState(null)
+  const sync = useSyncState()
+
+  // 登入狀態與自動同步
+  useEffect(() => {
+    if (!supabase) return
+    supabase.auth.getSession().then(({ data }) => setSession(data.session))
+    const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s))
+    const stop = startAutoSync()
+    return () => {
+      data.subscription.unsubscribe()
+      stop()
+    }
+  }, [])
 
   // 換頁時回到最上方（手機上很重要）
   useEffect(() => {
@@ -25,7 +43,14 @@ export default function App() {
   return (
     <div className="app">
       <header className="header">
-        <h1 className="logo">多益單字練習</h1>
+        <div className="topbar">
+          <h1 className="logo">多益單字練習</h1>
+          {supabase && (
+            <button className={`sync-badge ${sync.status}`} onClick={() => setPage('account')}>
+              {session ? (sync.status === 'syncing' ? '同步中…' : sync.status === 'synced' ? '☁︎ 已同步' : '☁︎ 未同步') : '登入'}
+            </button>
+          )}
+        </div>
         <nav className="nav">
           {PAGES.map((p) => (
             <button
@@ -45,6 +70,7 @@ export default function App() {
         {page === 'home' && <Home onStart={() => setPage('words')} onAddWords={() => setPage('custom')} />}
         {page === 'words' && <WordList />}
         {page === 'custom' && <CustomWords />}
+        {page === 'account' && <Account session={session} />}
       </main>
 
       <footer className="footer">

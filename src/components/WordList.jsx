@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 // 目前是示範用的少量單字；完成「單字資料合併腳本」後會換成完整題庫
 import sampleWords from '../data/words.sample.json'
 import { loadCustomWords } from '../customWords.js'
@@ -7,9 +7,16 @@ export default function WordList() {
   const [query, setQuery] = useState('')
   const [list, setList] = useState('all')
 
+  const [custom, setCustom] = useState(loadCustomWords)
+  useEffect(() => {
+    const reload = () => setCustom(loadCustomWords())
+    window.addEventListener('el:synced', reload)
+    return () => window.removeEventListener('el:synced', reload)
+  }, [])
+
   const words = useMemo(
-    () => [...loadCustomWords().map((w) => ({ ...w, list: '自訂' })), ...sampleWords],
-    [],
+    () => [...custom.map((w) => ({ ...w, list: '自訂' })), ...sampleWords],
+    [custom],
   )
 
   const filtered = useMemo(() => {

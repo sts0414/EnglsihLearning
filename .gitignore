@@ -4,3 +4,4 @@ dist
 .env.*
 .netlify
 .DS_Store
+!.env.example

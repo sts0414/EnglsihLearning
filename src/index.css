@@ -94,3 +94,16 @@ button.link.danger { color: var(--danger); }
   .goal label { flex: 1; }
   .form-actions button { flex: 0 0 auto; }
 }
+
+/* 頁首右上角的同步狀態 */
+.topbar { display: flex; align-items: center; justify-content: space-between; margin: 0 16px 8px; }
+.topbar .logo { margin: 0; }
+.sync-badge {
+  min-height: 36px; padding: 0 12px; border-radius: 999px; cursor: pointer; font-size: 0.85rem;
+  border: 1px solid var(--border); background: var(--card); color: var(--muted);
+}
+.sync-badge.synced { color: #059669; border-color: #a7f3d0; }
+.sync-badge.error, .sync-badge.offline { color: var(--danger); border-color: #fecaca; }
+.sync-badge.signed-out { color: var(--accent); border-color: var(--accent); }
+.account-email { font-weight: 600; margin: 0; word-break: break-all; }
+.card p { margin: 0; }

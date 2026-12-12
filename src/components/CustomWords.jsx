@@ -1,5 +1,6 @@
-import { useState } from 'react'
-import { loadCustomWords, saveCustomWords, newId } from '../customWords.js'
+import { useEffect, useState } from 'react'
+import { loadAllCustomWords, saveAllCustomWords, loadCustomWords, newId } from '../customWords.js'
+import { scheduleSync } from '../sync.js'
 
 const EMPTY = { word: '', pos: '', zh: '', example: '' }
 const POS_OPTIONS = ['', 'n.', 'v.', 'adj.', 'adv.', 'prep.', 'conj.', 'phr.']
@@ -10,9 +11,19 @@ export default function CustomWords() {
   const [editingId, setEditingId] = useState(null)
   const [error, setError] = useState('')
 
-  function persist(next) {
-    setWords(next)
-    saveCustomWords(next)
+  // 雲端同步完成後重新讀取本機資料
+  useEffect(() => {
+    const reload = () => setWords(loadCustomWords())
+    window.addEventListener('el:synced', reload)
+    return () => window.removeEventListener('el:synced', reload)
+  }, [])
+
+  // 修改單一個字（或新增），存回本機並排程同步
+  function persist(updater) {
+    const all = updater(loadAllCustomWords())
+    saveAllCustomWords(all)
+    setWords(all.filter((w) => !w.deleted))
+    scheduleSync()
   }
 
   function handleSubmit(e) {
@@ -30,11 +41,12 @@ export default function CustomWords() {
       setError(`「${word}」已經在你的單字本裡了`)
       return
     }
-    const entry = { word, zh, pos: form.pos, example: form.example.trim() }
+    const now = new Date().toISOString()
+    const entry = { word, zh, pos: form.pos, example: form.example.trim(), updatedAt: now }
     if (editingId) {
-      persist(words.map((w) => (w.id === editingId ? { ...w, ...entry } : w)))
+      persist((all) => all.map((w) => (w.id === editingId ? { ...w, ...entry } : w)))
     } else {
-      persist([{ id: newId(), createdAt: new Date().toISOString(), ...entry }, ...words])
+      persist((all) => [{ id: newId(), createdAt: now, ...entry }, ...all])
     }
     setForm(EMPTY)
     setEditingId(null)
@@ -56,7 +68,8 @@ export default function CustomWords() {
 
   function remove(w) {
     if (window.confirm(`確定要刪除「${w.word}」嗎？`)) {
-      persist(words.filter((x) => x.id !== w.id))
+      const now = new Date().toISOString()
+      persist((all) => all.map((x) => (x.id === w.id ? { ...x, deleted: true, updatedAt: now } : x)))
       if (editingId === w.id) cancelEdit()
     }
   }
@@ -113,7 +126,7 @@ export default function CustomWords() {
         </div>
       </form>
 
-      <p className="hint">共 {words.length} 個自訂單字，只存在這台裝置的瀏覽器裡。</p>
+      <p className="hint">共 {words.length} 個自訂單字。登入後會自動同步到雲端。</p>
       <ul className="words">
         {words.map((w) => (
           <li key={w.id} className="card">
