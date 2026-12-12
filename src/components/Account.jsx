@@ -292,7 +292,7 @@ export default function Account({ session }) {
               {busy ? '處理中…' : '登入'}
             </button>
             <button type="button" className="secondary" disabled={busy} onClick={signUp}>
-              註冊新帳號
+              註冊
             </button>
           </div>
           <p className="hint">
