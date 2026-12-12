@@ -58,8 +58,8 @@ export function schedule(state, grade, now = new Date()) {
 // 按鈕上顯示的「下次複習」時間
 export function previewLabel(state, grade, now = new Date()) {
   const next = schedule(state, grade, now)
-  if (grade === 'again') return `${RELEARN_MINUTES} 分`
-  return next.interval >= 30 ? `${Math.round(next.interval / 30)} 個月` : `${next.interval} 天`
+  if (grade === 'again') return `${RELEARN_MINUTES} 分鐘後`
+  return next.interval >= 30 ? `${Math.round(next.interval / 30)} 個月後` : `${next.interval} 天後`
 }
 
 function startOfDay(d) {
