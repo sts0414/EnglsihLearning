@@ -1,32 +1,57 @@
 import { useEffect, useMemo, useState } from 'react'
-// 目前是示範用的少量單字；完成「單字資料合併腳本」後會換成完整題庫
-import sampleWords from '../data/words.sample.json'
-import { loadCustomWords } from '../customWords.js'
+import { loadCards, loadReviews, setMastered, updateReview } from '../reviews.js'
+import { scheduleSync } from '../sync.js'
+import { speak } from '../speak.js'
+
+const PAGE = 50
 
 export default function WordList() {
   const [query, setQuery] = useState('')
   const [list, setList] = useState('all')
+  const [shown, setShown] = useState(PAGE) // 手機上一次只畫 50 個，避免 4,000 個字一起渲染太慢
 
-  const [custom, setCustom] = useState(loadCustomWords)
+  // 單字（內建＋自訂）與複習狀態；同步完成後重新讀取
+  const [words, setWords] = useState(() => loadCards())
+  const [reviews, setReviews] = useState(loadReviews)
   useEffect(() => {
-    const reload = () => setCustom(loadCustomWords())
+    const reload = () => {
+      setWords(loadCards())
+      setReviews(loadReviews())
+    }
     window.addEventListener('el:synced', reload)
     return () => window.removeEventListener('el:synced', reload)
   }, [])
 
-  const words = useMemo(
-    () => [...custom.map((w) => ({ ...w, list: '自訂' })), ...sampleWords],
-    [custom],
-  )
+  // 「想了解」：標記後，Claude 專案會讀取標記、產生例句寫回雲端，下次同步就會出現
+  function toggleWant(w) {
+    updateReview(w.id, { want: !reviews[w.id]?.want })
+    setReviews(loadReviews())
+    scheduleSync()
+  }
+
+  function toggleMastered(w) {
+    setMastered(w.id, !reviews[w.id]?.mastered)
+    setReviews(loadReviews())
+    scheduleSync()
+  }
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     return words.filter(
       (w) =>
-        (list === 'all' || w.list === list) &&
-        (!q || w.word.toLowerCase().includes(q) || w.zh.includes(q)),
+        (list === 'all' ||
+          (list === 'mastered'
+            ? !!reviews[w.id]?.mastered
+            : list === 'want'
+              ? !!reviews[w.id]?.want
+              : w.list === list)) &&
+        (!q ||
+          w.word.toLowerCase().includes(q) ||
+          w.zh.includes(q) ||
+          (w.example || '').toLowerCase().includes(q) ||
+          (w.exampleZh || '').includes(q)),
     )
-  }, [words, query, list])
+  }, [words, reviews, query, list])
 
   return (
     <section>
@@ -34,31 +59,75 @@ export default function WordList() {
       <div className="toolbar">
         <input
           type="search"
-          placeholder="搜尋英文或中文"
+          placeholder="搜尋單字、中文或例句"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            setQuery(e.target.value)
+            setShown(PAGE)
+          }}
         />
-        <select value={list} onChange={(e) => setList(e.target.value)}>
+        <select
+          value={list}
+          onChange={(e) => {
+            setList(e.target.value)
+            setShown(PAGE)
+          }}
+        >
           <option value="all">全部</option>
           <option value="自訂">自訂</option>
-          <option value="NGSL">NGSL</option>
-          <option value="TSL">TSL</option>
+          <option value="TSL">多益字 TSL</option>
+          <option value="NGSL">常用字 NGSL</option>
+          <option value="want">想了解</option>
+          <option value="mastered">已熟記</option>
         </select>
       </div>
       <p className="hint">共 {filtered.length} 個單字</p>
       <ul className="words">
-        {filtered.map((w) => (
+        {filtered.slice(0, shown).map((w) => (
           <li key={w.id ?? w.word} className="card">
             <div className="word-head">
-              <span className="word">{w.word}</span>
-              {w.pos && <span className="pos">{w.pos}</span>}
+              <button className="word word-btn" onClick={() => speak(w.word)}>
+                {w.word} <span className="spk">🔊</span>
+              </button>
+              {w.ipa && <span className="pos">/{w.ipa}/</span>}
+              {w.source !== 'builtin' && w.pos && <span className="pos">{w.pos}</span>}
               <span className="tag">{w.list}</span>
             </div>
             <span className="zh">{w.zh}</span>
-            {w.example && <span className="example">{w.example}</span>}
+            {w.example && (
+              <button className="example example-btn" onClick={() => speak(w.example)}>
+                {w.aiExample && <span className="ai-tag">AI</span>} {w.example}{' '}
+                <span className="spk">🔊</span>
+              </button>
+            )}
+            {w.exampleZh && <span className="example-zh">{w.exampleZh}</span>}
+            {!w.example && reviews[w.id]?.want && (
+              <span className="hint">例句準備中（請 Claude 專案產生後，下次同步就會出現）</span>
+            )}
+            <div className="item-actions">
+              <button
+                className={`want-btn ${reviews[w.id]?.want ? 'on' : ''}`}
+                onClick={() => toggleWant(w)}
+              >
+                {reviews[w.id]?.want ? '★ 想了解' : '☆ 想了解'}
+              </button>
+              <button
+                className={`mastered-btn ${reviews[w.id]?.mastered ? 'on' : ''}`}
+                onClick={() => toggleMastered(w)}
+              >
+                {reviews[w.id]?.mastered ? '✓ 已熟記（點一下取消）' : '標記為已熟記'}
+              </button>
+            </div>
           </li>
         ))}
       </ul>
+      {filtered.length > shown && (
+        <div className="form-actions">
+          <button className="secondary" onClick={() => setShown(shown + PAGE)}>
+            顯示更多（還有 {filtered.length - shown} 個）
+          </button>
+        </div>
+      )}
     </section>
   )
 }

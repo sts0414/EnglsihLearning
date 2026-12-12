@@ -1,0 +1,50 @@
+{
+  "schedule": {
+    "example": "The meeting has been scheduled for Friday afternoon.",
+    "exampleZh": "會議已排在星期五下午。"
+  },
+  "invoice": {
+    "example": "Please send the invoice to our accounting department.",
+    "exampleZh": "請把發票寄給我們的會計部門。"
+  },
+  "shipment": {
+    "example": "The shipment is expected to arrive next Monday.",
+    "exampleZh": "這批貨預計下星期一送達。"
+  },
+  "deadline": {
+    "example": "We need to finish the report before the deadline.",
+    "exampleZh": "我們必須在截止期限前完成報告。"
+  },
+  "available": {
+    "example": "Is Mr. Chen available for a call this afternoon?",
+    "exampleZh": "陳先生今天下午有空接電話嗎？"
+  },
+  "confirm": {
+    "example": "Could you confirm your reservation by email?",
+    "exampleZh": "可以請您用電子郵件確認預約嗎？"
+  },
+  "department": {
+    "example": "She works in the marketing department.",
+    "exampleZh": "她在行銷部門工作。"
+  },
+  "inventory": {
+    "example": "The store checks its inventory every month.",
+    "exampleZh": "這家店每個月盤點一次庫存。"
+  },
+  "reimburse": {
+    "example": "The company will reimburse your travel expenses.",
+    "exampleZh": "公司會報銷你的差旅費用。"
+  },
+  "applicant": {
+    "example": "Each applicant must submit a résumé by Friday.",
+    "exampleZh": "每位應徵者都必須在星期五前繳交履歷。"
+  },
+  "purchase": {
+    "example": "You can return the item within 30 days of purchase.",
+    "exampleZh": "購買後 30 天內可以退貨。"
+  },
+  "receipt": {
+    "example": "Please keep your receipt in case you need a refund.",
+    "exampleZh": "請保留收據，以便需要退款時使用。"
+  }
+}

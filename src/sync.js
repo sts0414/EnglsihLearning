@@ -3,6 +3,7 @@ import { supabase } from './supabase.js'
 import { load, save } from './storage.js'
 import { loadAllCustomWords, saveAllCustomWords } from './customWords.js'
 import { mergeById } from './merge.js'
+import { loadReviews, saveReviews } from './reviews.js'
 
 // ---- 同步狀態（給畫面顯示用）----
 let state = { status: supabase ? 'signed-out' : 'off', lastSynced: null, error: '' }
@@ -25,6 +26,7 @@ const toRow = (w) => ({
   pos: w.pos || '',
   zh: w.zh,
   example: w.example || '',
+  example_zh: w.exampleZh || '',
   deleted: !!w.deleted,
   created_at: w.createdAt,
   updated_at: w.updatedAt,
@@ -35,20 +37,56 @@ const fromRow = (r) => ({
   pos: r.pos,
   zh: r.zh,
   example: r.example,
+  exampleZh: r.example_zh || '',
   deleted: r.deleted,
   createdAt: r.created_at,
   updatedAt: r.updated_at,
 })
 
-async function syncWords() {
-  const { data, error } = await supabase.from('custom_words').select('*')
-  if (error) throw error
-  const { merged, toPush } = mergeById(loadAllCustomWords(), data.map(fromRow))
-  if (toPush.length) {
-    const { error: upErr } = await supabase.from('custom_words').upsert(toPush.map(toRow))
-    if (upErr) throw upErr
+// Supabase 一次最多回傳 1000 筆，分頁抓完
+async function fetchAll(table, columns = '*') {
+  const rows = []
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase.from(table).select(columns).range(from, from + 999)
+    if (error) throw error
+    rows.push(...data)
+    if (data.length < 1000) return rows
   }
+}
+
+async function upsertChunks(table, rows, options) {
+  for (let i = 0; i < rows.length; i += 500) {
+    const { error } = await supabase.from(table).upsert(rows.slice(i, i + 500), options)
+    if (error) throw error
+  }
+}
+
+async function syncWords() {
+  const data = await fetchAll('custom_words')
+  const { merged, toPush } = mergeById(loadAllCustomWords(), data.map(fromRow))
+  if (toPush.length) await upsertChunks('custom_words', toPush.map(toRow))
   saveAllCustomWords(merged)
+}
+
+// 「想了解」的例句（由 Claude 專案寫入 word_examples，網站只讀）
+async function syncExamples() {
+  const data = await fetchAll('word_examples', 'word, example, example_zh')
+  save('wordExamples', Object.fromEntries(data.map((r) => [r.word, { example: r.example, exampleZh: r.example_zh }])))
+}
+
+// 單字卡複習進度：每張卡一列，較新的 updatedAt 勝出
+async function syncReviews(userId) {
+  const data = await fetchAll('review_states', 'card_id, state, updated_at')
+  const remote = data.map((r) => ({ ...r.state, id: r.card_id, updatedAt: r.updated_at }))
+  const { merged, toPush } = mergeById(Object.values(loadReviews()), remote)
+  if (toPush.length) {
+    await upsertChunks(
+      'review_states',
+      toPush.map((s) => ({ user_id: userId, card_id: s.id, state: s, updated_at: s.updatedAt })),
+      { onConflict: 'user_id,card_id' },
+    )
+  }
+  saveReviews(Object.fromEntries(merged.map((s) => [s.id, s])))
 }
 
 async function syncGoal() {
@@ -87,7 +125,9 @@ export async function syncNow() {
       }
       setState({ status: 'syncing', error: '' })
       try {
-        await Promise.all([syncWords(), syncGoal()])
+        await Promise.all([syncWords(), syncGoal(), syncReviews(data.session.user.id)])
+        // 例句表還沒建立時不影響其他同步
+        await syncExamples().catch(() => {})
         setState({ status: 'synced', lastSynced: new Date() })
         window.dispatchEvent(new Event('el:synced'))
       } catch (e) {

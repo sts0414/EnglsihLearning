@@ -81,7 +81,13 @@ export default function Account({ session }) {
               <span className="hint">（{sync.lastSynced.toLocaleTimeString('zh-TW')}）</span>
             )}
           </p>
-          {sync.status === 'error' && <p className="error">{sync.error}</p>}
+          {sync.status === 'error' && (
+            <p className="error">
+              {sync.error}
+              {/permission denied|does not exist|schema cache/i.test(sync.error) &&
+                '（資料表還沒建立或沒有授權：請到 Supabase 的 SQL Editor 執行專案 supabase 資料夾裡的 SQL）'}
+            </p>
+          )}
           <div className="form-actions">
             <button className="primary" onClick={syncNow} disabled={sync.status === 'syncing'}>
               立即同步

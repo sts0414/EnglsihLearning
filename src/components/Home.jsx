@@ -67,7 +67,7 @@ export default function Home({ onStart, onAddWords }) {
 
       <div className="form-actions">
         <button className="primary" onClick={onStart}>
-          開始看單字
+          開始複習單字
         </button>
         <button className="secondary" onClick={onAddWords}>
           新增我的單字

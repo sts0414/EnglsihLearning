@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { loadAllCustomWords, saveAllCustomWords, loadCustomWords, newId } from '../customWords.js'
 import { scheduleSync } from '../sync.js'
 
-const EMPTY = { word: '', pos: '', zh: '', example: '' }
+const EMPTY = { word: '', pos: '', zh: '', example: '', exampleZh: '' }
 const POS_OPTIONS = ['', 'n.', 'v.', 'adj.', 'adv.', 'prep.', 'conj.', 'phr.']
 
 export default function CustomWords() {
@@ -42,7 +42,14 @@ export default function CustomWords() {
       return
     }
     const now = new Date().toISOString()
-    const entry = { word, zh, pos: form.pos, example: form.example.trim(), updatedAt: now }
+    const entry = {
+      word,
+      zh,
+      pos: form.pos,
+      example: form.example.trim(),
+      exampleZh: form.exampleZh.trim(),
+      updatedAt: now,
+    }
     if (editingId) {
       persist((all) => all.map((w) => (w.id === editingId ? { ...w, ...entry } : w)))
     } else {
@@ -54,7 +61,13 @@ export default function CustomWords() {
   }
 
   function startEdit(w) {
-    setForm({ word: w.word, pos: w.pos || '', zh: w.zh, example: w.example || '' })
+    setForm({
+      word: w.word,
+      pos: w.pos || '',
+      zh: w.zh,
+      example: w.example || '',
+      exampleZh: w.exampleZh || '',
+    })
     setEditingId(w.id)
     setError('')
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -113,6 +126,15 @@ export default function CustomWords() {
             placeholder="例如 We need to negotiate the price."
           />
         </label>
+        <label>
+          例句中文翻譯（選填）
+          <textarea
+            rows="2"
+            value={form.exampleZh}
+            onChange={set('exampleZh')}
+            placeholder="例如 我們需要協商價格。"
+          />
+        </label>
         {error && <p className="error">{error}</p>}
         <div className="form-actions">
           <button type="submit" className="primary">
@@ -136,6 +158,7 @@ export default function CustomWords() {
             </div>
             <span className="zh">{w.zh}</span>
             {w.example && <span className="example">{w.example}</span>}
+            {w.exampleZh && <span className="example-zh">{w.exampleZh}</span>}
             <div className="item-actions">
               <button className="link" onClick={() => startEdit(w)}>編輯</button>
               <button className="link danger" onClick={() => remove(w)}>刪除</button>
