@@ -1,37 +1,43 @@
 import { useEffect, useMemo, useState } from 'react'
-// 目前是示範用的少量單字；完成「單字資料合併腳本」後會換成完整題庫
-import sampleWords from '../data/words.sample.json'
-import { loadCustomWords } from '../customWords.js'
+import { loadCards, loadReviews, setMastered } from '../reviews.js'
+import { scheduleSync } from '../sync.js'
 import { speak } from '../speak.js'
 
 export default function WordList() {
   const [query, setQuery] = useState('')
   const [list, setList] = useState('all')
 
-  const [custom, setCustom] = useState(loadCustomWords)
+  // 單字（內建＋自訂）與複習狀態；同步完成後重新讀取
+  const [words, setWords] = useState(() => loadCards())
+  const [reviews, setReviews] = useState(loadReviews)
   useEffect(() => {
-    const reload = () => setCustom(loadCustomWords())
+    const reload = () => {
+      setWords(loadCards())
+      setReviews(loadReviews())
+    }
     window.addEventListener('el:synced', reload)
     return () => window.removeEventListener('el:synced', reload)
   }, [])
 
-  const words = useMemo(
-    () => [...custom.map((w) => ({ ...w, list: '自訂' })), ...sampleWords],
-    [custom],
-  )
+  function toggleMastered(w) {
+    setMastered(w.id, !reviews[w.id]?.mastered)
+    setReviews(loadReviews())
+    scheduleSync()
+  }
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     return words.filter(
       (w) =>
-        (list === 'all' || w.list === list) &&
+        (list === 'all' ||
+          (list === 'mastered' ? !!reviews[w.id]?.mastered : w.list === list)) &&
         (!q ||
           w.word.toLowerCase().includes(q) ||
           w.zh.includes(q) ||
           (w.example || '').toLowerCase().includes(q) ||
           (w.exampleZh || '').includes(q)),
     )
-  }, [words, query, list])
+  }, [words, reviews, query, list])
 
   return (
     <section>
@@ -48,6 +54,7 @@ export default function WordList() {
           <option value="自訂">自訂</option>
           <option value="NGSL">NGSL</option>
           <option value="TSL">TSL</option>
+          <option value="mastered">已熟記</option>
         </select>
       </div>
       <p className="hint">共 {filtered.length} 個單字</p>
@@ -68,6 +75,14 @@ export default function WordList() {
               </button>
             )}
             {w.exampleZh && <span className="example-zh">{w.exampleZh}</span>}
+            <div className="item-actions">
+              <button
+                className={`mastered-btn ${reviews[w.id]?.mastered ? 'on' : ''}`}
+                onClick={() => toggleMastered(w)}
+              >
+                {reviews[w.id]?.mastered ? '✓ 已熟記（點一下取消）' : '標記為已熟記'}
+              </button>
+            </div>
           </li>
         ))}
       </ul>

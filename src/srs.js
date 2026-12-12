@@ -85,12 +85,14 @@ export function buildQueue(cards, states, { newLimit = 20, now = new Date() } = 
   for (const s of Object.values(states)) {
     if (s.firstSeen && Date.parse(s.firstSeen) >= today) newToday++
   }
+  let mastered = 0
   for (const c of cards) {
     const s = states[c.id]
-    if (!s || !s.due) fresh.push(c)
+    if (s?.mastered) mastered++
+    else if (!s || !s.due) fresh.push(c)
     else if (Date.parse(s.due) <= now.getTime()) due.push(c)
   }
   due.sort((a, b) => Date.parse(states[a.id].due) - Date.parse(states[b.id].due))
   const newCount = Math.max(0, newLimit - newToday)
-  return { due, fresh: fresh.slice(0, newCount), newToday, newLimit }
+  return { due, fresh: fresh.slice(0, newCount), newToday, newLimit, mastered }
 }

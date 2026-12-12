@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { GRADES, buildQueue, newState, previewLabel, schedule } from '../srs.js'
-import { loadCards, loadReviews, saveReview } from '../reviews.js'
+import { loadCards, loadReviews, saveReview, setMastered } from '../reviews.js'
 import { scheduleSync } from '../sync.js'
 
 import { speak } from '../speak.js'
@@ -50,6 +50,15 @@ export default function Review() {
     if (g !== 'again') setDone((d) => d + 1)
   }
 
+  // 已熟記：這張卡以後不再出現（可在單字列表取消）
+  function markMastered() {
+    setMastered(card.id, true)
+    scheduleSync()
+    setQueue(queue.slice(1).filter((c) => c.id !== card.id))
+    setFlipped(false)
+    setDone((d) => d + 1)
+  }
+
   // ---- 開始畫面 ----
   if (!queue) {
     const total = summary.due.length + summary.fresh.length
@@ -69,7 +78,10 @@ export default function Review() {
             <div><strong>{summary.due.length}</strong><span>到期複習</span></div>
             <div><strong>{summary.fresh.length}</strong><span>新單字</span></div>
           </div>
-          <p className="hint">每天最多 {NEW_LIMIT} 個新單字，今天已學 {summary.newToday} 個。</p>
+          <p className="hint">
+            每天最多 {NEW_LIMIT} 個新單字，今天已學 {summary.newToday} 個。
+            {summary.mastered > 0 && `已熟記 ${summary.mastered} 個（不會出現在複習裡，可在單字列表取消）。`}
+          </p>
           <div className="form-actions">
             <button className="primary" onClick={start} disabled={total === 0}>
               {total ? `開始複習（${total} 張）` : '今天沒有要複習的卡片'}
@@ -143,6 +155,10 @@ export default function Review() {
           <div className="hint fc-tap">點卡片看答案</div>
         )}
       </div>
+
+      <button className="link mastered-link" onClick={markMastered}>
+        ✓ 這個字我已經很熟了，不用再複習
+      </button>
 
       {flipped ? (
         <div className="grades">

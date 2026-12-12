@@ -17,6 +17,18 @@ export function saveReview(state) {
   saveReviews(all)
 }
 
+// 標記／取消「已熟記」：已熟記的卡不會再進入複習
+export function setMastered(id, mastered) {
+  const all = loadReviews()
+  const cur = all[id] || { id, interval: 0, ease: 2.5, reps: 0, lapses: 0, due: null, firstSeen: null }
+  all[id] = { ...cur, mastered, updatedAt: new Date().toISOString() }
+  saveReviews(all)
+}
+
+export function isMastered(reviews, id) {
+  return !!reviews[id]?.mastered
+}
+
 // 所有可複習的卡片：內建單字 id 為 "w:單字"，自訂單字 id 為 "c:uuid"
 export function loadCards(source = 'all') {
   const builtIn = sampleWords.map((w) => ({ ...w, id: `w:${w.word.toLowerCase()}`, source: 'builtin' }))

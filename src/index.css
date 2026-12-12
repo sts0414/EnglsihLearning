@@ -153,3 +153,11 @@ button.link.danger { color: var(--danger); }
 .word-btn { font: inherit; font-weight: 600; font-size: 1.1rem; }
 .spk { font-size: 0.8em; font-style: normal; opacity: 0.6; }
 .example-zh { color: var(--muted); font-size: 0.85rem; }
+
+/* 已熟記 */
+.mastered-btn {
+  min-height: 36px; padding: 0 12px; border-radius: 999px; cursor: pointer; font-size: 0.85rem;
+  background: var(--card); color: var(--muted); border: 1px solid var(--border);
+}
+.mastered-btn.on { color: #059669; border-color: #a7f3d0; background: #ecfdf5; }
+button.link.mastered-link { align-self: center; font-size: 0.9rem; color: #059669; margin-bottom: 4px; }
