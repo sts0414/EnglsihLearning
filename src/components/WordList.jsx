@@ -3,9 +3,12 @@ import { loadCards, loadReviews, setMastered } from '../reviews.js'
 import { scheduleSync } from '../sync.js'
 import { speak } from '../speak.js'
 
+const PAGE = 50
+
 export default function WordList() {
   const [query, setQuery] = useState('')
   const [list, setList] = useState('all')
+  const [shown, setShown] = useState(PAGE) // 手機上一次只畫 50 個，避免 4,000 個字一起渲染太慢
 
   // 單字（內建＋自訂）與複習狀態；同步完成後重新讀取
   const [words, setWords] = useState(() => loadCards())
@@ -47,25 +50,35 @@ export default function WordList() {
           type="search"
           placeholder="搜尋單字、中文或例句"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            setQuery(e.target.value)
+            setShown(PAGE)
+          }}
         />
-        <select value={list} onChange={(e) => setList(e.target.value)}>
+        <select
+          value={list}
+          onChange={(e) => {
+            setList(e.target.value)
+            setShown(PAGE)
+          }}
+        >
           <option value="all">全部</option>
           <option value="自訂">自訂</option>
-          <option value="NGSL">NGSL</option>
-          <option value="TSL">TSL</option>
+          <option value="TSL">多益字 TSL</option>
+          <option value="NGSL">常用字 NGSL</option>
           <option value="mastered">已熟記</option>
         </select>
       </div>
       <p className="hint">共 {filtered.length} 個單字</p>
       <ul className="words">
-        {filtered.map((w) => (
+        {filtered.slice(0, shown).map((w) => (
           <li key={w.id ?? w.word} className="card">
             <div className="word-head">
               <button className="word word-btn" onClick={() => speak(w.word)}>
                 {w.word} <span className="spk">🔊</span>
               </button>
-              {w.pos && <span className="pos">{w.pos}</span>}
+              {w.ipa && <span className="pos">/{w.ipa}/</span>}
+              {w.source !== 'builtin' && w.pos && <span className="pos">{w.pos}</span>}
               <span className="tag">{w.list}</span>
             </div>
             <span className="zh">{w.zh}</span>
@@ -86,6 +99,13 @@ export default function WordList() {
           </li>
         ))}
       </ul>
+      {filtered.length > shown && (
+        <div className="form-actions">
+          <button className="secondary" onClick={() => setShown(shown + PAGE)}>
+            顯示更多（還有 {filtered.length - shown} 個）
+          </button>
+        </div>
+      )}
     </section>
   )
 }

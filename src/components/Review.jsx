@@ -4,11 +4,21 @@ import { loadCards, loadReviews, saveReview, setMastered } from '../reviews.js'
 import { scheduleSync } from '../sync.js'
 
 import { speak } from '../speak.js'
+import { load, save } from '../storage.js'
 
-const NEW_LIMIT = 20
+const LIMIT_OPTIONS = [5, 10, 20, 30, 50]
 
 export default function Review() {
-  const [source, setSource] = useState('all')
+  const [source, setSourceState] = useState(() => load('reviewSource', 'all'))
+  const [newLimit, setNewLimitState] = useState(() => load('newLimit', 20))
+  const setSource = (v) => {
+    setSourceState(v)
+    save('reviewSource', v)
+  }
+  const setNewLimit = (v) => {
+    setNewLimitState(v)
+    save('newLimit', v)
+  }
   const [version, setVersion] = useState(0) // 同步完成後重算佇列
   const [queue, setQueue] = useState(null) // null = 還沒開始
   const [flipped, setFlipped] = useState(false)
@@ -21,9 +31,9 @@ export default function Review() {
   }, [])
 
   const summary = useMemo(
-    () => buildQueue(loadCards(source), loadReviews(), { newLimit: NEW_LIMIT }),
+    () => buildQueue(loadCards(source), loadReviews(), { newLimit }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [source, version, queue],
+    [source, newLimit, version, queue],
   )
 
   function start() {
@@ -69,9 +79,18 @@ export default function Review() {
           <label>
             複習範圍
             <select value={source} onChange={(e) => setSource(e.target.value)}>
-              <option value="all">全部單字</option>
+              <option value="all">全部（自訂 + 多益字 + 常用字）</option>
               <option value="custom">我的單字本</option>
-              <option value="builtin">內建單字</option>
+              <option value="TSL">多益字 TSL（1,250 字）</option>
+              <option value="NGSL">常用字 NGSL（2,809 字）</option>
+            </select>
+          </label>
+          <label>
+            每天新單字
+            <select value={newLimit} onChange={(e) => setNewLimit(Number(e.target.value))}>
+              {LIMIT_OPTIONS.map((n) => (
+                <option key={n} value={n}>{n} 個</option>
+              ))}
             </select>
           </label>
           <div className="stats">
@@ -79,7 +98,7 @@ export default function Review() {
             <div><strong>{summary.fresh.length}</strong><span>新單字</span></div>
           </div>
           <p className="hint">
-            每天最多 {NEW_LIMIT} 個新單字，今天已學 {summary.newToday} 個。
+            今天已學 {summary.newToday} 個新單字。
             {summary.mastered > 0 && `已熟記 ${summary.mastered} 個（不會出現在複習裡，可在單字列表取消）。`}
           </p>
           <div className="form-actions">

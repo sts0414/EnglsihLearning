@@ -15,11 +15,22 @@ npm run preview  # 預覽 build 後的結果
 
 - `src/App.jsx`：導覽列與頁面切換
 - `src/components/`：各頁面元件
-- `src/data/words.sample.json`：示範單字（之後由合併腳本產生完整題庫）
+- `src/data/words.json`：完整題庫（NGSL 1.2 + TSL 1.2，共 4,059 字），由 `npm run build:words` 產生
+- `src/data/examples.json`：手寫例句與中文翻譯
+- `scripts/build-words.mjs`、`data-src/`：題庫合併腳本與原始單字表
 - `src/storage.js`：localStorage 讀寫
 - `src/supabase.js`、`src/sync.js`：Supabase 登入與雲端同步（沒設定環境變數時自動停用）
 - `supabase/schema.sql`：雲端資料表與權限規則
 - `netlify.toml`：Netlify 建置設定
+
+## 重新產生題庫
+
+```bash
+curl -L -o data-src/ecdict.csv https://raw.githubusercontent.com/skywind3000/ECDICT/master/ecdict.csv
+npm run build:words
+```
+
+中文釋義取自 ECDICT 前幾個意思，經 OpenCC 轉為台灣繁體；少數釋義不佳的多益常見字在腳本的 `OVERRIDES` 手動修正。
 
 ## 雲端同步
 
@@ -27,6 +38,6 @@ npm run preview  # 預覽 build 後的結果
 
 ## 資料來源與授權
 
-- NGSL 1.2、TSL 1.2：Browne, C., Culligan, B. & Phillips, J.，CC BY-SA 4.0
+- NGSL 1.2、TSL 1.2：Browne, C., Culligan, B. & Phillips, J.，CC BY-SA 4.0（https://www.newgeneralservicelist.com/）。`data-src/` 內為原始單字表，`src/data/words.json` 為加上中文釋義的衍生資料，同樣以 CC BY-SA 4.0 分享
 - 中文釋義：ECDICT（MIT）
 - 本站與 ETS 無關，不使用官方試題或市售書籍內容。

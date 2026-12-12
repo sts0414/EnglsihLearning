@@ -5,3 +5,4 @@ dist
 .netlify
 .DS_Store
 !.env.example
+data-src/ecdict.csv
