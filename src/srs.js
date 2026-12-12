@@ -28,13 +28,18 @@ export function schedule(state, grade, now = new Date()) {
     ease = Math.max(1.3, ease - 0.2)
     dueMs = now.getTime() + RELEARN_MINUTES * MIN
   } else {
+    const prev = interval
+    // 四個選項的間隔一定由短到長：困難 < 記得 < 簡單
+    const hardI = prev === 0 ? 1 : Math.max(prev + 1, Math.round(prev * 1.2))
+    const goodI = Math.max(hardI + 1, prev === 0 ? 2 : Math.round(prev * ease))
+    const easyI = Math.max(goodI + 1, prev === 0 ? 4 : Math.round(prev * ease * 1.3))
     if (grade === 'hard') {
-      interval = interval === 0 ? 1 : Math.max(interval + 1, Math.round(interval * 1.2))
+      interval = hardI
       ease = Math.max(1.3, ease - 0.15)
     } else if (grade === 'good') {
-      interval = interval === 0 ? 1 : interval === 1 ? 3 : Math.round(interval * ease)
+      interval = goodI
     } else if (grade === 'easy') {
-      interval = interval === 0 ? 4 : Math.round(interval * ease * 1.3)
+      interval = easyI
       ease = ease + 0.15
     }
     interval = Math.min(interval, 365)
@@ -59,7 +64,10 @@ export function schedule(state, grade, now = new Date()) {
 export function previewLabel(state, grade, now = new Date()) {
   const next = schedule(state, grade, now)
   if (grade === 'again') return `${RELEARN_MINUTES} 分鐘後`
-  return next.interval >= 30 ? `${Math.round(next.interval / 30)} 個月後` : `${next.interval} 天後`
+  const d = next.interval
+  if (d >= 365) return '1 年後'
+  if (d >= 60) return `${Math.round(d / 30)} 個月後`
+  return `${d} 天後`
 }
 
 function startOfDay(d) {
