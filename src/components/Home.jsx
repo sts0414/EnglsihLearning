@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { load, save } from '../storage.js'
+import { scheduleSync } from '../sync.js'
 
 // 計算距離考試還有幾天（以當地日期計）
 function daysUntil(dateStr) {
@@ -10,13 +11,21 @@ function daysUntil(dateStr) {
   return Math.round((exam - today) / 86400000)
 }
 
-export default function Home({ onStart }) {
+export default function Home({ onStart, onAddWords }) {
   const [goal, setGoal] = useState(() => load('goal', { score: '', examDate: '' }))
 
+  // 雲端同步完成後重新讀取
+  useEffect(() => {
+    const reload = () => setGoal(load('goal', { score: '', examDate: '' }))
+    window.addEventListener('el:synced', reload)
+    return () => window.removeEventListener('el:synced', reload)
+  }, [])
+
   function update(field, value) {
-    const next = { ...goal, [field]: value }
+    const next = { ...goal, [field]: value, updatedAt: new Date().toISOString() }
     setGoal(next)
     save('goal', next)
+    scheduleSync()
   }
 
   const days = daysUntil(goal.examDate)
@@ -33,7 +42,7 @@ export default function Home({ onStart }) {
             max="990"
             step="5"
             placeholder="例如 800"
-            value={goal.score}
+            value={goal.score ?? ''}
             onChange={(e) => update('score', e.target.value)}
           />
         </label>
@@ -41,7 +50,7 @@ export default function Home({ onStart }) {
           考試日期
           <input
             type="date"
-            value={goal.examDate}
+            value={goal.examDate ?? ''}
             onChange={(e) => update('examDate', e.target.value)}
           />
         </label>
@@ -56,10 +65,15 @@ export default function Home({ onStart }) {
         </p>
       )}
 
-      <button className="primary" onClick={onStart}>
-        開始看單字
-      </button>
-      <p className="hint">目標設定只存在這台裝置的瀏覽器裡（localStorage）。</p>
+      <div className="form-actions">
+        <button className="primary" onClick={onStart}>
+          開始看單字
+        </button>
+        <button className="secondary" onClick={onAddWords}>
+          新增我的單字
+        </button>
+      </div>
+      <p className="hint">登入帳號後，目標設定會同步到你的其他裝置。</p>
     </section>
   )
 }

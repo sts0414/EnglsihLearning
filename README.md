@@ -17,7 +17,13 @@ npm run preview  # 預覽 build 後的結果
 - `src/components/`：各頁面元件
 - `src/data/words.sample.json`：示範單字（之後由合併腳本產生完整題庫）
 - `src/storage.js`：localStorage 讀寫
+- `src/supabase.js`、`src/sync.js`：Supabase 登入與雲端同步（沒設定環境變數時自動停用）
+- `supabase/schema.sql`：雲端資料表與權限規則
 - `netlify.toml`：Netlify 建置設定
+
+## 雲端同步
+
+設定步驟見 [docs/supabase-setup.md](docs/supabase-setup.md)。
 
 ## 資料來源與授權
 
