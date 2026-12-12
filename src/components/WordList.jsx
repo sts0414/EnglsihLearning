@@ -1,19 +1,25 @@
 import { useMemo, useState } from 'react'
 // 目前是示範用的少量單字；完成「單字資料合併腳本」後會換成完整題庫
-import words from '../data/words.sample.json'
+import sampleWords from '../data/words.sample.json'
+import { loadCustomWords } from '../customWords.js'
 
 export default function WordList() {
   const [query, setQuery] = useState('')
   const [list, setList] = useState('all')
+
+  const words = useMemo(
+    () => [...loadCustomWords().map((w) => ({ ...w, list: '自訂' })), ...sampleWords],
+    [],
+  )
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     return words.filter(
       (w) =>
         (list === 'all' || w.list === list) &&
-        (!q || w.word.includes(q) || w.zh.includes(q)),
+        (!q || w.word.toLowerCase().includes(q) || w.zh.includes(q)),
     )
-  }, [query, list])
+  }, [words, query, list])
 
   return (
     <section>
@@ -27,18 +33,22 @@ export default function WordList() {
         />
         <select value={list} onChange={(e) => setList(e.target.value)}>
           <option value="all">全部</option>
+          <option value="自訂">自訂</option>
           <option value="NGSL">NGSL</option>
           <option value="TSL">TSL</option>
         </select>
       </div>
-      <p className="hint">共 {filtered.length} 個單字（示範資料）</p>
+      <p className="hint">共 {filtered.length} 個單字</p>
       <ul className="words">
         {filtered.map((w) => (
-          <li key={w.word} className="card">
-            <span className="word">{w.word}</span>
-            <span className="pos">{w.pos}</span>
+          <li key={w.id ?? w.word} className="card">
+            <div className="word-head">
+              <span className="word">{w.word}</span>
+              {w.pos && <span className="pos">{w.pos}</span>}
+              <span className="tag">{w.list}</span>
+            </div>
             <span className="zh">{w.zh}</span>
-            <span className="tag">{w.list}</span>
+            {w.example && <span className="example">{w.example}</span>}
           </li>
         ))}
       </ul>

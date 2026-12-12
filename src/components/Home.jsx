@@ -10,7 +10,7 @@ function daysUntil(dateStr) {
   return Math.round((exam - today) / 86400000)
 }
 
-export default function Home({ onStart }) {
+export default function Home({ onStart, onAddWords }) {
   const [goal, setGoal] = useState(() => load('goal', { score: '', examDate: '' }))
 
   function update(field, value) {
@@ -56,9 +56,14 @@ export default function Home({ onStart }) {
         </p>
       )}
 
-      <button className="primary" onClick={onStart}>
-        開始看單字
-      </button>
+      <div className="form-actions">
+        <button className="primary" onClick={onStart}>
+          開始看單字
+        </button>
+        <button className="secondary" onClick={onAddWords}>
+          新增我的單字
+        </button>
+      </div>
       <p className="hint">目標設定只存在這台裝置的瀏覽器裡（localStorage）。</p>
     </section>
   )

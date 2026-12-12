@@ -1,13 +1,14 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Home from './components/Home.jsx'
 import WordList from './components/WordList.jsx'
+import CustomWords from './components/CustomWords.jsx'
 
 // 之後每完成一個功能，就把 ready 改成 true 並接上對應元件
 const PAGES = [
   { id: 'home', label: '首頁', ready: true },
   { id: 'words', label: '單字列表', ready: true },
+  { id: 'custom', label: '我的單字本', ready: true },
   { id: 'review', label: '單字卡複習', ready: false },
-  { id: 'custom', label: '自訂單字', ready: false },
   { id: 'part5', label: 'Part 5 測驗', ready: false },
   { id: 'part2', label: 'Part 2 聽力', ready: false },
   { id: 'progress', label: '進度', ready: false },
@@ -15,6 +16,11 @@ const PAGES = [
 
 export default function App() {
   const [page, setPage] = useState('home')
+
+  // 換頁時回到最上方（手機上很重要）
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [page])
 
   return (
     <div className="app">
@@ -36,8 +42,9 @@ export default function App() {
       </header>
 
       <main className="main">
-        {page === 'home' && <Home onStart={() => setPage('words')} />}
+        {page === 'home' && <Home onStart={() => setPage('words')} onAddWords={() => setPage('custom')} />}
         {page === 'words' && <WordList />}
+        {page === 'custom' && <CustomWords />}
       </main>
 
       <footer className="footer">
