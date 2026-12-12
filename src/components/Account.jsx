@@ -40,6 +40,7 @@ function PasswordForm() {
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
   const [ok, setOk] = useState(false)
+  const [open, setOpen] = useState(false)
 
   async function save(e) {
     e.preventDefault()
@@ -52,12 +53,32 @@ function PasswordForm() {
     else {
       setOk(true)
       setPassword('')
+      setOpen(false)
     }
   }
 
+  if (!open) {
+    return (
+      <div className="pw-toggle">
+        {ok && <p className="ok">密碼已設定</p>}
+        <button
+          type="button"
+          className="link"
+          onClick={() => {
+            setOpen(true)
+            setOk(false)
+            setMsg('')
+          }}
+        >
+          設定／修改密碼
+        </button>
+      </div>
+    )
+  }
+
   return (
-    <form className="card form" onSubmit={save}>
-      <h3>設定密碼</h3>
+    <form className="card form pw-form" onSubmit={save}>
+      <h3>設定／修改密碼</h3>
       <p className="hint">
         設定後，在加入主畫面的 App 或其他裝置都能用 Email ＋ 密碼直接登入，不用再收信。
       </p>
@@ -66,6 +87,7 @@ function PasswordForm() {
         <input
           type="password"
           autoComplete="new-password"
+          autoFocus
           minLength={6}
           required
           value={password}
@@ -73,10 +95,12 @@ function PasswordForm() {
         />
       </label>
       {msg && <p className="error">{msg}</p>}
-      {ok && <p className="ok">密碼已設定</p>}
       <div className="form-actions">
         <button type="submit" className="primary" disabled={busy}>
           {busy ? '儲存中…' : '儲存密碼'}
+        </button>
+        <button type="button" className="secondary" onClick={() => setOpen(false)}>
+          取消
         </button>
       </div>
     </form>
