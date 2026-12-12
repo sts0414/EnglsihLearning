@@ -13,7 +13,7 @@
 
 ## 2. 建立資料表
 
-1. 左側選單 **SQL Editor** → **New query**。
+1. 左側選單 **SQL Editor** → **New query**。（之後新增功能時若有 `supabase/00X_*.sql`，也照同樣方式執行）
 2. 把專案裡 `supabase/schema.sql` 的內容整份貼上，按 **Run**。
 3. 看到 `Success. No rows returned` 就完成了。
 

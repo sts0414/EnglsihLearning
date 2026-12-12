@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Home from './components/Home.jsx'
 import WordList from './components/WordList.jsx'
 import CustomWords from './components/CustomWords.jsx'
+import Review from './components/Review.jsx'
 import Account, { useSyncState } from './components/Account.jsx'
 import { supabase } from './supabase.js'
 import { startAutoSync } from './sync.js'
@@ -11,7 +12,7 @@ const PAGES = [
   { id: 'home', label: '首頁', ready: true },
   { id: 'words', label: '單字列表', ready: true },
   { id: 'custom', label: '我的單字本', ready: true },
-  { id: 'review', label: '單字卡複習', ready: false },
+  { id: 'review', label: '單字卡複習', ready: true },
   { id: 'part5', label: 'Part 5 測驗', ready: false },
   { id: 'part2', label: 'Part 2 聽力', ready: false },
   { id: 'progress', label: '進度', ready: false },
@@ -67,9 +68,10 @@ export default function App() {
       </header>
 
       <main className="main">
-        {page === 'home' && <Home onStart={() => setPage('words')} onAddWords={() => setPage('custom')} />}
+        {page === 'home' && <Home onStart={() => setPage('review')} onAddWords={() => setPage('custom')} />}
         {page === 'words' && <WordList />}
         {page === 'custom' && <CustomWords />}
+        {page === 'review' && <Review />}
         {page === 'account' && <Account session={session} />}
       </main>
 

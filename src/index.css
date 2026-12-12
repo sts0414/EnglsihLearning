@@ -107,3 +107,42 @@ button.link.danger { color: var(--danger); }
 .sync-badge.signed-out { color: var(--accent); border-color: var(--accent); }
 .account-email { font-weight: 600; margin: 0; word-break: break-all; }
 .card p { margin: 0; }
+
+/* 單字卡複習 */
+.stats { display: flex; gap: 12px; }
+.stats div { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 12px; background: var(--bg); border-radius: 10px; }
+.stats strong { font-size: 1.8rem; color: var(--accent); }
+.stats span { font-size: 0.85rem; color: var(--muted); }
+.center { text-align: center; align-items: center; }
+.big { font-size: 1.3rem; font-weight: 600; }
+
+.review { display: flex; flex-direction: column; min-height: calc(100dvh - 160px); }
+.review-top { display: flex; justify-content: space-between; align-items: center; }
+.review-top .link { padding-left: 0; }
+.flashcard {
+  position: relative; flex: 1; min-height: 300px; margin: 8px 0 12px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  text-align: center; cursor: pointer; user-select: none; padding: 24px 16px;
+}
+.fc-word { font-size: 2.2rem; font-weight: 700; word-break: break-word; }
+.fc-back { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; padding-top: 16px; border-top: 1px dashed var(--border); width: 100%; }
+.fc-zh { font-size: 1.4rem; }
+.fc-tap { position: absolute; bottom: 16px; }
+.speak { background: var(--bg); border: none; border-radius: 999px; width: 48px; height: 48px; font-size: 1.3rem; cursor: pointer; }
+.badge-new { position: absolute; top: 12px; left: 12px; font-size: 0.75rem; color: #fff; background: #f59e0b; border-radius: 999px; padding: 2px 10px; }
+
+.grades {
+  position: sticky; bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+  padding: 8px 0 calc(env(safe-area-inset-bottom) + 8px); background: var(--bg);
+}
+.grades .show { grid-column: 1 / -1; }
+.grade {
+  min-height: 60px; border-radius: 12px; border: none; color: #fff; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+}
+.grade span { font-size: 1rem; font-weight: 600; }
+.grade small { font-size: 0.75rem; opacity: 0.9; }
+.grade.again { background: #dc2626; }
+.grade.hard { background: #f59e0b; }
+.grade.good { background: #16a34a; }
+.grade.easy { background: #2563eb; }
