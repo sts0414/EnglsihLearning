@@ -68,6 +68,12 @@ async function syncWords() {
   saveAllCustomWords(merged)
 }
 
+// 「想了解」的例句（由 Claude 專案寫入 word_examples，網站只讀）
+async function syncExamples() {
+  const data = await fetchAll('word_examples', 'word, example, example_zh')
+  save('wordExamples', Object.fromEntries(data.map((r) => [r.word, { example: r.example, exampleZh: r.example_zh }])))
+}
+
 // 單字卡複習進度：每張卡一列，較新的 updatedAt 勝出
 async function syncReviews(userId) {
   const data = await fetchAll('review_states', 'card_id, state, updated_at')
@@ -120,6 +126,8 @@ export async function syncNow() {
       setState({ status: 'syncing', error: '' })
       try {
         await Promise.all([syncWords(), syncGoal(), syncReviews(data.session.user.id)])
+        // 例句表還沒建立時不影響其他同步
+        await syncExamples().catch(() => {})
         setState({ status: 'synced', lastSynced: new Date() })
         window.dispatchEvent(new Event('el:synced'))
       } catch (e) {

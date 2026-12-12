@@ -61,23 +61,34 @@ create policy "own reviews" on public.review_states
 -- 例句中文翻譯欄位（2026-12 新增）
 alter table public.custom_words add column if not exists example_zh text not null default '';
 
-create table if not exists public.ai_requests (
-  id bigint generated always as identity primary key,
-  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
-  card_id text not null default '',
-  word text not null default '',
+-- 例句和單字綁在一起（不分使用者），同一個字只需要產生一次
+create table if not exists public.word_examples (
+  word text primary key,                 -- 小寫英文單字
+  example text not null,
+  example_zh text not null,
   created_at timestamptz not null default now()
 );
-create index if not exists ai_requests_user_time_idx on public.ai_requests (user_id, created_at);
 
-alter table public.ai_requests enable row level security;
--- 只能新增、查看自己的紀錄（不能修改或刪除，避免繞過每日上限）
-grant select, insert on public.ai_requests to authenticated;
+alter table public.word_examples enable row level security;
+-- 登入的使用者只能讀；寫入只透過 Supabase 後台或連接器（不開放給網站）
+grant select on public.word_examples to authenticated;
 
-drop policy if exists "own ai requests read" on public.ai_requests;
-create policy "own ai requests read" on public.ai_requests
-  for select to authenticated using ((select auth.uid()) = user_id);
+drop policy if exists "read examples" on public.word_examples;
+create policy "read examples" on public.word_examples
+  for select to authenticated using (true);
 
-drop policy if exists "own ai requests insert" on public.ai_requests;
-create policy "own ai requests insert" on public.ai_requests
-  for insert to authenticated with check ((select auth.uid()) = user_id);
+-- 給 Claude 專案用的清單：被標記「想了解」、還沒有例句的單字（含自訂單字）
+-- 這個 view 會跨使用者讀資料，所以不開放給網站使用
+create or replace view public.wanted_words as
+select distinct
+  lower(coalesce(cw.word, substring(rs.card_id from 3))) as word,
+  coalesce(cw.zh, '') as custom_zh
+from public.review_states rs
+left join public.custom_words cw
+  on rs.card_id = 'c:' || cw.id::text and cw.user_id = rs.user_id
+where (rs.state ->> 'want')::boolean is true
+  and not exists (
+    select 1 from public.word_examples we
+    where we.word = lower(coalesce(cw.word, substring(rs.card_id from 3)))
+  );
+revoke all on public.wanted_words from anon, authenticated;

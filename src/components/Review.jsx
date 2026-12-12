@@ -169,20 +169,7 @@ export default function Review() {
               </div>
             )}
             {card.exampleZh && <div className="example-zh">{card.exampleZh}</div>}
-            {!card.example && state.aiExample && (
-              <>
-                <div
-                  className="example"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    speak(state.aiExample)
-                  }}
-                >
-                  {state.aiExample} 🔊
-                </div>
-                <div className="example-zh">{state.aiExampleZh}</div>
-              </>
-            )}
+
           </div>
         ) : (
           <div className="hint fc-tap">點卡片看答案</div>

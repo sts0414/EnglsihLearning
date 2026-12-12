@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
 import { loadCards, loadReviews, setMastered, updateReview } from '../reviews.js'
-import { requestExample } from '../ai.js'
 import { scheduleSync } from '../sync.js'
 import { speak } from '../speak.js'
 
@@ -23,25 +22,11 @@ export default function WordList() {
     return () => window.removeEventListener('el:synced', reload)
   }, [])
 
-  // 「想了解」：標記後用 Claude 產生例句（每個字只產生一次，結果會同步）
-  const [busy, setBusy] = useState({}) // id -> 'loading' | 錯誤訊息
-  async function toggleWant(w) {
-    const r = reviews[w.id] || {}
-    const want = !r.want
-    updateReview(w.id, { want })
+  // 「想了解」：標記後，Claude 專案會讀取標記、產生例句寫回雲端，下次同步就會出現
+  function toggleWant(w) {
+    updateReview(w.id, { want: !reviews[w.id]?.want })
     setReviews(loadReviews())
     scheduleSync()
-    if (!want || w.example || r.aiExample) return
-    setBusy((b) => ({ ...b, [w.id]: 'loading' }))
-    try {
-      const out = await requestExample(w)
-      updateReview(w.id, { aiExample: out.example, aiExampleZh: out.exampleZh })
-      setReviews(loadReviews())
-      scheduleSync()
-      setBusy((b) => ({ ...b, [w.id]: undefined }))
-    } catch (e) {
-      setBusy((b) => ({ ...b, [w.id]: e.message }))
-    }
   }
 
   function toggleMastered(w) {
@@ -111,25 +96,18 @@ export default function WordList() {
             <span className="zh">{w.zh}</span>
             {w.example && (
               <button className="example example-btn" onClick={() => speak(w.example)}>
-                {w.example} <span className="spk">🔊</span>
+                {w.aiExample && <span className="ai-tag">AI</span>} {w.example}{' '}
+                <span className="spk">🔊</span>
               </button>
             )}
             {w.exampleZh && <span className="example-zh">{w.exampleZh}</span>}
-            {!w.example && reviews[w.id]?.aiExample && (
-              <>
-                <button className="example example-btn" onClick={() => speak(reviews[w.id].aiExample)}>
-                  <span className="ai-tag">AI</span> {reviews[w.id].aiExample} <span className="spk">🔊</span>
-                </button>
-                <span className="example-zh">{reviews[w.id].aiExampleZh}</span>
-              </>
+            {!w.example && reviews[w.id]?.want && (
+              <span className="hint">例句準備中（請 Claude 專案產生後，下次同步就會出現）</span>
             )}
-            {busy[w.id] === 'loading' && <span className="hint">AI 例句產生中…</span>}
-            {busy[w.id] && busy[w.id] !== 'loading' && <span className="error">{busy[w.id]}</span>}
             <div className="item-actions">
               <button
                 className={`want-btn ${reviews[w.id]?.want ? 'on' : ''}`}
                 onClick={() => toggleWant(w)}
-                disabled={busy[w.id] === 'loading'}
               >
                 {reviews[w.id]?.want ? '★ 想了解' : '☆ 想了解'}
               </button>

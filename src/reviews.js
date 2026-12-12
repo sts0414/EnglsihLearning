@@ -41,27 +41,37 @@ export function isMastered(reviews, id) {
 }
 
 // 所有可複習的卡片：內建單字 id 為 "w:單字"，自訂單字 id 為 "c:uuid"
-const builtIn = allWords.map((w) => ({
+const builtInBase = allWords.map((w) => ({
   ...w,
   ...examples[w.word],
   id: `w:${w.word.toLowerCase()}`,
   source: 'builtin',
 }))
-const tsl = builtIn.filter((w) => w.list === 'TSL')
-const ngsl = builtIn.filter((w) => w.list === 'NGSL')
 
-// 「全部」時 TSL（多益字）與 NGSL（常用字）依頻率交錯排列，新卡才不會一直是 the、be、and
-const mixed = []
-for (let i = 0; i < Math.max(tsl.length, ngsl.length); i++) {
-  if (tsl[i]) mixed.push(tsl[i])
-  if (ngsl[i]) mixed.push(ngsl[i])
+// 「想了解」由 Claude 產生的例句（同步時從雲端 word_examples 下載），補在沒有例句的字上
+function withAiExample(w, ai) {
+  if (w.example) return w
+  const e = ai[w.word.toLowerCase()]
+  return e ? { ...w, example: e.example, exampleZh: e.exampleZh, aiExample: true } : w
 }
 
 // source：all / custom / TSL / NGSL
 export function loadCards(source = 'all') {
-  const custom = loadCustomWords().map((w) => ({ ...w, id: `c:${w.id}`, source: 'custom', list: '自訂' }))
+  const ai = load('wordExamples', {})
+  const custom = loadCustomWords().map((w) =>
+    withAiExample({ ...w, id: `c:${w.id}`, source: 'custom', list: '自訂' }, ai),
+  )
   if (source === 'custom') return custom
+  const builtIn = builtInBase.map((w) => withAiExample(w, ai))
+  const tsl = builtIn.filter((w) => w.list === 'TSL')
+  const ngsl = builtIn.filter((w) => w.list === 'NGSL')
   if (source === 'TSL') return tsl
   if (source === 'NGSL') return ngsl
+  // 「全部」時 TSL（多益字）與 NGSL（常用字）依頻率交錯排列，新卡才不會一直是 the、be、and
+  const mixed = []
+  for (let i = 0; i < Math.max(tsl.length, ngsl.length); i++) {
+    if (tsl[i]) mixed.push(tsl[i])
+    if (ngsl[i]) mixed.push(ngsl[i])
+  }
   return [...custom, ...mixed]
 }
