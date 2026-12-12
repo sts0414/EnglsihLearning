@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 // 目前是示範用的少量單字；完成「單字資料合併腳本」後會換成完整題庫
 import sampleWords from '../data/words.sample.json'
 import { loadCustomWords } from '../customWords.js'
+import { speak } from '../speak.js'
 
 export default function WordList() {
   const [query, setQuery] = useState('')
@@ -24,7 +25,10 @@ export default function WordList() {
     return words.filter(
       (w) =>
         (list === 'all' || w.list === list) &&
-        (!q || w.word.toLowerCase().includes(q) || w.zh.includes(q)),
+        (!q ||
+          w.word.toLowerCase().includes(q) ||
+          w.zh.includes(q) ||
+          (w.example || '').toLowerCase().includes(q)),
     )
   }, [words, query, list])
 
@@ -34,7 +38,7 @@ export default function WordList() {
       <div className="toolbar">
         <input
           type="search"
-          placeholder="搜尋英文或中文"
+          placeholder="搜尋單字、中文或例句"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -50,12 +54,18 @@ export default function WordList() {
         {filtered.map((w) => (
           <li key={w.id ?? w.word} className="card">
             <div className="word-head">
-              <span className="word">{w.word}</span>
+              <button className="word word-btn" onClick={() => speak(w.word)}>
+                {w.word} <span className="spk">🔊</span>
+              </button>
               {w.pos && <span className="pos">{w.pos}</span>}
               <span className="tag">{w.list}</span>
             </div>
             <span className="zh">{w.zh}</span>
-            {w.example && <span className="example">{w.example}</span>}
+            {w.example && (
+              <button className="example example-btn" onClick={() => speak(w.example)}>
+                {w.example} <span className="spk">🔊</span>
+              </button>
+            )}
           </li>
         ))}
       </ul>

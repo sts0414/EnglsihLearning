@@ -1,14 +1,86 @@
 [
-  { "word": "schedule", "pos": "n./v.", "zh": "時間表；安排", "list": "NGSL" },
-  { "word": "invoice", "pos": "n.", "zh": "發票；請款單", "list": "TSL" },
-  { "word": "shipment", "pos": "n.", "zh": "貨運；運送的貨物", "list": "TSL" },
-  { "word": "deadline", "pos": "n.", "zh": "截止期限", "list": "TSL" },
-  { "word": "available", "pos": "adj.", "zh": "可用的；有空的", "list": "NGSL" },
-  { "word": "confirm", "pos": "v.", "zh": "確認", "list": "NGSL" },
-  { "word": "department", "pos": "n.", "zh": "部門", "list": "NGSL" },
-  { "word": "inventory", "pos": "n.", "zh": "庫存；存貨清單", "list": "TSL" },
-  { "word": "reimburse", "pos": "v.", "zh": "償還；報銷", "list": "TSL" },
-  { "word": "applicant", "pos": "n.", "zh": "申請人；應徵者", "list": "TSL" },
-  { "word": "purchase", "pos": "n./v.", "zh": "購買", "list": "NGSL" },
-  { "word": "receipt", "pos": "n.", "zh": "收據", "list": "TSL" }
+  {
+    "word": "schedule",
+    "pos": "n./v.",
+    "zh": "時間表；安排",
+    "list": "NGSL",
+    "example": "The meeting has been scheduled for Friday afternoon."
+  },
+  {
+    "word": "invoice",
+    "pos": "n.",
+    "zh": "發票；請款單",
+    "list": "TSL",
+    "example": "Please send the invoice to our accounting department."
+  },
+  {
+    "word": "shipment",
+    "pos": "n.",
+    "zh": "貨運；運送的貨物",
+    "list": "TSL",
+    "example": "The shipment is expected to arrive next Monday."
+  },
+  {
+    "word": "deadline",
+    "pos": "n.",
+    "zh": "截止期限",
+    "list": "TSL",
+    "example": "We need to finish the report before the deadline."
+  },
+  {
+    "word": "available",
+    "pos": "adj.",
+    "zh": "可用的；有空的",
+    "list": "NGSL",
+    "example": "Is Mr. Chen available for a call this afternoon?"
+  },
+  {
+    "word": "confirm",
+    "pos": "v.",
+    "zh": "確認",
+    "list": "NGSL",
+    "example": "Could you confirm your reservation by email?"
+  },
+  {
+    "word": "department",
+    "pos": "n.",
+    "zh": "部門",
+    "list": "NGSL",
+    "example": "She works in the marketing department."
+  },
+  {
+    "word": "inventory",
+    "pos": "n.",
+    "zh": "庫存；存貨清單",
+    "list": "TSL",
+    "example": "The store checks its inventory every month."
+  },
+  {
+    "word": "reimburse",
+    "pos": "v.",
+    "zh": "償還；報銷",
+    "list": "TSL",
+    "example": "The company will reimburse your travel expenses."
+  },
+  {
+    "word": "applicant",
+    "pos": "n.",
+    "zh": "申請人；應徵者",
+    "list": "TSL",
+    "example": "Each applicant must submit a résumé by Friday."
+  },
+  {
+    "word": "purchase",
+    "pos": "n./v.",
+    "zh": "購買",
+    "list": "NGSL",
+    "example": "You can return the item within 30 days of purchase."
+  },
+  {
+    "word": "receipt",
+    "pos": "n.",
+    "zh": "收據",
+    "list": "TSL",
+    "example": "Please keep your receipt in case you need a refund."
+  }
 ]

@@ -146,3 +146,9 @@ button.link.danger { color: var(--danger); }
 .grade.hard { background: #f59e0b; }
 .grade.good { background: #16a34a; }
 .grade.easy { background: #2563eb; }
+
+/* 單字列表：點單字或例句發音 */
+.word-btn, .example-btn { background: none; border: none; padding: 0; text-align: left; cursor: pointer; color: inherit; }
+.example-btn { font: inherit; font-size: 0.9rem; font-style: italic; color: var(--muted); }
+.word-btn { font: inherit; font-weight: 600; font-size: 1.1rem; }
+.spk { font-size: 0.8em; font-style: normal; opacity: 0.6; }

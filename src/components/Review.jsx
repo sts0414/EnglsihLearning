@@ -3,17 +3,9 @@ import { GRADES, buildQueue, newState, previewLabel, schedule } from '../srs.js'
 import { loadCards, loadReviews, saveReview } from '../reviews.js'
 import { scheduleSync } from '../sync.js'
 
-const NEW_LIMIT = 20
+import { speak } from '../speak.js'
 
-// 用瀏覽器內建語音念單字
-function speak(text) {
-  if (!('speechSynthesis' in window)) return
-  window.speechSynthesis.cancel()
-  const u = new SpeechSynthesisUtterance(text)
-  u.lang = 'en-US'
-  u.rate = 0.9
-  window.speechSynthesis.speak(u)
-}
+const NEW_LIMIT = 20
 
 export default function Review() {
   const [source, setSource] = useState('all')
