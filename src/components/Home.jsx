@@ -1,0 +1,65 @@
+import { useState } from 'react'
+import { load, save } from '../storage.js'
+
+// 計算距離考試還有幾天（以當地日期計）
+function daysUntil(dateStr) {
+  if (!dateStr) return null
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  const exam = new Date(dateStr + 'T00:00:00')
+  return Math.round((exam - today) / 86400000)
+}
+
+export default function Home({ onStart }) {
+  const [goal, setGoal] = useState(() => load('goal', { score: '', examDate: '' }))
+
+  function update(field, value) {
+    const next = { ...goal, [field]: value }
+    setGoal(next)
+    save('goal', next)
+  }
+
+  const days = daysUntil(goal.examDate)
+
+  return (
+    <section>
+      <h2>我的多益目標</h2>
+      <div className="card goal">
+        <label>
+          目標分數
+          <input
+            type="number"
+            min="10"
+            max="990"
+            step="5"
+            placeholder="例如 800"
+            value={goal.score}
+            onChange={(e) => update('score', e.target.value)}
+          />
+        </label>
+        <label>
+          考試日期
+          <input
+            type="date"
+            value={goal.examDate}
+            onChange={(e) => update('examDate', e.target.value)}
+          />
+        </label>
+      </div>
+
+      {days !== null && (
+        <p className="countdown">
+          {days > 0 && <>距離考試還有 <strong>{days}</strong> 天</>}
+          {days === 0 && <>今天就是考試日，加油！</>}
+          {days < 0 && <>考試日期已過，記得設定下一次的日期。</>}
+          {goal.score && <>，目標 <strong>{goal.score}</strong> 分</>}
+        </p>
+      )}
+
+      <button className="primary" onClick={onStart}>
+        開始看單字
+      </button>
+      <p className="hint">目標設定只存在這台裝置的瀏覽器裡（localStorage）。</p>
+    </section>
+  )
+}
