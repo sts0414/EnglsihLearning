@@ -1,0 +1,9 @@
+# The repository currently contains no application code (no package.json,
+# no framework, no HTML), so there is nothing to compile. Netlify publishes
+# the repository root as static files.
+#
+# When an app is added, update these settings, e.g. for a Vite app:
+#   command = "npm run build"
+#   publish = "dist"
+[build]
+  publish = "."
