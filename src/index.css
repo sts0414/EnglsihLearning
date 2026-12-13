@@ -146,6 +146,9 @@ button.link.danger { color: var(--danger); }
 .grade.hard { background: #f59e0b; }
 .grade.good { background: #16a34a; }
 .grade.easy { background: #2563eb; }
+.grades.five { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.grade.mastered { background: #7c3aed; }
+.grades.five .grade small { font-size: 0.7rem; }
 
 /* 單字列表：點單字或例句發音 */
 .word-btn, .example-btn { background: none; border: none; padding: 0; text-align: left; cursor: pointer; color: inherit; }
@@ -160,7 +163,6 @@ button.link.danger { color: var(--danger); }
   background: var(--card); color: var(--muted); border: 1px solid var(--border);
 }
 .mastered-btn.on { color: #059669; border-color: #a7f3d0; background: #ecfdf5; }
-button.link.mastered-link { align-self: center; font-size: 0.9rem; color: #059669; margin-bottom: 4px; }
 
 /* 想了解 + AI 例句 */
 .item-actions { flex-wrap: wrap; gap: 8px; }

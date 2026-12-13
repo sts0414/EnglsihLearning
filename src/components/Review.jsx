@@ -177,20 +177,19 @@ export default function Review() {
       </div>
 
       {flipped ? (
-        <>
-        {/* 看完答案才出現，避免每張卡都顯示；沒有 ✓，免得看起來像「已經標記」 */}
-        <button className="link mastered-link" onClick={markMastered}>
-          標記為已熟記（以後不再複習）
-        </button>
-        <div className="grades">
+        <div className="grades five">
           {GRADES.map((g) => (
             <button key={g.key} className={`grade ${g.key}`} onClick={() => grade(g.key)}>
               <span>{g.label}</span>
               <small>{previewLabel(state, g.key)}</small>
             </button>
           ))}
+          {/* 已熟記：這張卡以後不再出現（可在單字列表取消） */}
+          <button className="grade mastered" onClick={markMastered}>
+            <span>已熟記</span>
+            <small>不再複習</small>
+          </button>
         </div>
-        </>
       ) : (
         <div className="grades">
           <button className="primary show" onClick={() => setFlipped(true)}>
