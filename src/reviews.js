@@ -59,9 +59,10 @@ export function isMastered(reviews, id) {
 }
 
 // 所有可複習的卡片：內建單字 id 為 "w:單字"，自訂單字 id 為 "c:uuid"
+// examples.json 的例句也是 Claude 寫的，同樣標「AI」
 const builtInBase = allWords.map((w) => ({
   ...w,
-  ...examples[w.word],
+  ...(examples[w.word] && { ...examples[w.word], aiExample: true }),
   id: `w:${w.word.toLowerCase()}`,
   source: 'builtin',
 }))
