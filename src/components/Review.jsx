@@ -23,6 +23,7 @@ export default function Review() {
   const [queue, setQueue] = useState(null) // null = 還沒開始
   const [flipped, setFlipped] = useState(false)
   const [done, setDone] = useState(0)
+  const [requeued, setRequeued] = useState(() => new Set()) // 這一輪已經重排過一次的卡
 
   useEffect(() => {
     const reload = () => setVersion((v) => v + 1)
@@ -40,6 +41,7 @@ export default function Review() {
     setQueue([...summary.due, ...summary.fresh])
     setFlipped(false)
     setDone(0)
+    setRequeued(new Set())
   }
 
   const card = queue?.[0]
@@ -55,9 +57,13 @@ export default function Review() {
     saveReview(next)
     scheduleSync()
     const rest = queue.slice(1)
-    setQueue(g === 'again' ? [...rest, card] : rest) // 忘記的卡這一輪最後再出現一次
+    // 忘記的卡這一輪最後「只」再出現一次；第二次按忘記就先離開這一輪，
+    // 10 分鐘後到期時會再出現在下一輪（避免一直按忘記永遠結束不了）
+    const again = g === 'again' && !requeued.has(card.id)
+    if (again) setRequeued((s) => new Set(s).add(card.id))
+    setQueue(again ? [...rest, card] : rest)
     setFlipped(false)
-    if (g !== 'again') setDone((d) => d + 1)
+    if (!again) setDone((d) => d + 1)
   }
 
   // 已熟記：這張卡以後不再出現（可在單字列表取消）
