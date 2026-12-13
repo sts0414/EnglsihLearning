@@ -3,7 +3,7 @@ import { supabase } from './supabase.js'
 import { load, save } from './storage.js'
 import { loadAllCustomWords, saveAllCustomWords } from './customWords.js'
 import { mergeById } from './merge.js'
-import { loadReviews, saveReviews } from './reviews.js'
+import { clearAnsweredWants, loadReviews, saveReviews } from './reviews.js'
 
 // ---- 同步狀態（給畫面顯示用）----
 let state = { status: supabase ? 'signed-out' : 'off', lastSynced: null, error: '' }
@@ -128,6 +128,8 @@ export async function syncNow() {
         await Promise.all([syncWords(), syncGoal(), syncReviews(data.session.user.id)])
         // 例句表還沒建立時不影響其他同步
         await syncExamples().catch(() => {})
+        // 已經有例句的字自動取消「想了解」；有改到就再同步一次，把取消送上雲端
+        if (clearAnsweredWants()) again = true
         setState({ status: 'synced', lastSynced: new Date() })
         window.dispatchEvent(new Event('el:synced'))
       } catch (e) {

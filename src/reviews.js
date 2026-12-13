@@ -36,6 +36,24 @@ export function setMastered(id, mastered) {
   saveReviews(all)
 }
 
+// 例句已產生（或本來就有例句）的字，自動取消「想了解」標記；回傳是否有改動
+// 用新的 updatedAt 寫入，同步時才會蓋過雲端與其他裝置上較舊的標記
+export function clearAnsweredWants() {
+  const all = loadReviews()
+  const wanted = Object.values(all).filter((r) => r.want)
+  if (!wanted.length) return false
+  const hasExample = new Set(loadCards().filter((w) => w.example).map((w) => w.id))
+  const now = new Date().toISOString()
+  let changed = false
+  for (const r of wanted) {
+    if (!hasExample.has(r.id)) continue
+    all[r.id] = { ...r, want: false, updatedAt: now }
+    changed = true
+  }
+  if (changed) saveReviews(all)
+  return changed
+}
+
 export function isMastered(reviews, id) {
   return !!reviews[id]?.mastered
 }
