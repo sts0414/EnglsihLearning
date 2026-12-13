@@ -4,9 +4,9 @@
 export const GRADES = [
   { key: 'again', label: '忘記' },
   { key: 'hard', label: '困難' },
-  { key: 'good', label: '記得' },
-  { key: 'easy', label: '簡單' },
+  { key: 'good', label: '簡單' },
 ]
+// 第四個按鈕「熟記」在 Review.jsx：直接標為已熟記、不再複習（'easy' 排程保留但介面不再使用）
 
 const DAY = 86400000
 const MIN = 60000

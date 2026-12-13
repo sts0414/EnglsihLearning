@@ -3,6 +3,7 @@ import Home from './components/Home.jsx'
 import WordList from './components/WordList.jsx'
 import CustomWords from './components/CustomWords.jsx'
 import Review from './components/Review.jsx'
+import Settings from './components/Settings.jsx'
 import Account, { useSyncState } from './components/Account.jsx'
 import { supabase } from './supabase.js'
 import { startAutoSync } from './sync.js'
@@ -16,6 +17,7 @@ const PAGES = [
   { id: 'part5', label: 'Part 5 測驗', ready: false },
   { id: 'part2', label: 'Part 2 聽力', ready: false },
   { id: 'progress', label: '進度', ready: false },
+  { id: 'settings', label: '設定', ready: true },
   { id: 'account', label: '帳號', ready: true },
 ]
 
@@ -72,6 +74,7 @@ export default function App() {
         {page === 'words' && <WordList />}
         {page === 'custom' && <CustomWords />}
         {page === 'review' && <Review />}
+        {page === 'settings' && <Settings />}
         {page === 'account' && <Account session={session} />}
       </main>
 
