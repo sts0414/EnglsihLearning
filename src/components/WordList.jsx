@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { loadCards, loadReviews, setMastered, updateReview } from '../reviews.js'
 import { scheduleSync } from '../sync.js'
 import { speak } from '../speak.js'
+import { loadSettings } from '../settings.js'
 
 const PAGE = 50
 
@@ -13,6 +14,9 @@ export default function WordList() {
   // 單字（內建＋自訂）與複習狀態；同步完成後重新讀取
   const [words, setWords] = useState(() => loadCards())
   const [reviews, setReviews] = useState(loadReviews)
+  const [showMastered] = useState(() => loadSettings().showMastered)
+  // 這次剛標成已熟記的字先留在畫面上，方便馬上取消；下次進來才隱藏
+  const [justMastered, setJustMastered] = useState(() => new Set())
   useEffect(() => {
     const reload = () => {
       setWords(loadCards())
@@ -31,14 +35,20 @@ export default function WordList() {
 
   function toggleMastered(w) {
     setMastered(w.id, !reviews[w.id]?.mastered)
+    setJustMastered((s) => new Set(s).add(w.id))
     setReviews(loadReviews())
     scheduleSync()
   }
+
+  // 設定為不顯示時，隱藏已熟記的字（選「已熟記」分類時例外）
+  const isHidden = (w) =>
+    !showMastered && list !== 'mastered' && !!reviews[w.id]?.mastered && !justMastered.has(w.id)
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     return words.filter(
       (w) =>
+        !isHidden(w) &&
         (list === 'all' ||
           (list === 'mastered'
             ? !!reviews[w.id]?.mastered
@@ -51,7 +61,12 @@ export default function WordList() {
           (w.example || '').toLowerCase().includes(q) ||
           (w.exampleZh || '').includes(q)),
     )
-  }, [words, reviews, query, list])
+  }, [words, reviews, query, list, showMastered, justMastered])
+
+  const hiddenCount = useMemo(
+    () => (showMastered || list === 'mastered' ? 0 : words.filter(isHidden).length),
+    [words, reviews, list, showMastered, justMastered],
+  )
 
   return (
     <section>
@@ -81,7 +96,10 @@ export default function WordList() {
           <option value="mastered">已熟記</option>
         </select>
       </div>
-      <p className="hint">共 {filtered.length} 個單字</p>
+      <p className="hint">
+        共 {filtered.length} 個單字
+        {hiddenCount > 0 && `（已隱藏 ${hiddenCount} 個已熟記，可到「設定」開啟顯示）`}
+      </p>
       <ul className="words">
         {filtered.slice(0, shown).map((w) => (
           <li key={w.id ?? w.word} className="card">
