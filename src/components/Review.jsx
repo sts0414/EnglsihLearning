@@ -177,7 +177,7 @@ export default function Review() {
       </div>
 
       {flipped ? (
-        <div className="grades five">
+        <div className="grades">
           {GRADES.map((g) => (
             <button key={g.key} className={`grade ${g.key}`} onClick={() => grade(g.key)}>
               <span>{g.label}</span>
@@ -186,7 +186,7 @@ export default function Review() {
           ))}
           {/* 已熟記：這張卡以後不再出現（可在單字列表取消） */}
           <button className="grade mastered" onClick={markMastered}>
-            <span>已熟記</span>
+            <span>熟記</span>
             <small>不再複習</small>
           </button>
         </div>
