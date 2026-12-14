@@ -1,4 +1,4 @@
-// 單字資料合併腳本：NGSL 1.2 + TSL 1.2 + BSL 1.20 + ECDICT 中文釋義 → src/data/words.json
+// 單字資料合併腳本：TSL 1.2 + BSL 1.20 + ECDICT 中文釋義 → src/data/words.json
 //
 // 用法：
 //   1. 下載 ECDICT 到 data-src/ecdict.csv（約 66 MB，不放進 git）：
@@ -6,7 +6,8 @@
 //   2. npm run build:words
 //
 // 來源與授權：
-//   NGSL 1.2、TSL 1.2：Browne, C., Culligan, B. & Phillips, J.，CC BY-SA 4.0
+//   TSL 1.2：Browne, C., Culligan, B. & Phillips, J.，CC BY-SA 4.0
+//   （NGSL 常用字太簡單，2026-12 起不放進題庫）
 //   BSL 1.20（Business Service List）：Browne, C. & Culligan, B.，CC BY-SA 4.0
 //     官方只提供字母排序版，沒有頻率排名；BSL 新字的 rank 依 ECDICT 的 BNC/COCA 詞頻排序
 //   ECDICT：skywind3000，MIT；簡體中文以 OpenCC（cn → twp）轉為台灣繁體
@@ -115,16 +116,15 @@ if (!existsSync(ecdictPath)) {
   process.exit(1)
 }
 
-const ngsl = readList('data-src/NGSL_1.2_stats.csv', 'NGSL')
 const tsl = readList('data-src/TSL_1.2_stats.csv', 'TSL')
 const wanted = new Map()
 const extra = new Set() // 查字典用的替代拼法
-for (const w of [...ngsl, ...tsl]) {
+for (const w of tsl) {
   const key = w.word.toLowerCase()
-  if (!wanted.has(key)) wanted.set(key, w) // 同一個字只留一筆（NGSL 優先）
+  if (!wanted.has(key)) wanted.set(key, w) // 同一個字只留一筆
 }
 
-// BSL：已在 NGSL/TSL 的字只加上 bsl 標記，其餘當新字（list: 'BSL'）
+// BSL：已在 TSL 的字只加上 bsl 標記，其餘當新字（list: 'BSL'）
 const bslWords = readFileSync(path('data-src/BSL_1.20_alphabetized.txt'), 'utf8')
   .split(/\r?\n/)
   .slice(6) // 前 6 行是說明文字
@@ -183,5 +183,5 @@ for (const [key, w] of wanted) {
 }
 
 writeFileSync(path('src/data/words.json'), JSON.stringify(out) + '\n')
-console.log(`完成：NGSL ${ngsl.length}、TSL ${tsl.length}、BSL ${bslWords.length}（新字 ${bslNew.length}），合併後 ${out.length} 字`)
+console.log(`完成：TSL ${tsl.length}、BSL ${bslWords.length}（新字 ${bslNew.length}），合併後 ${out.length} 字`)
 console.log(`缺少中文釋義 ${missing.length} 字：${missing.slice(0, 30).join(', ')}${missing.length > 30 ? '…' : ''}`)

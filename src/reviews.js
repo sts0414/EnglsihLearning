@@ -1,6 +1,6 @@
 // 單字卡複習進度：存在 localStorage 的 el:reviews（以卡片 id 為 key）
 import { load, save } from './storage.js'
-// 完整題庫由 scripts/build-words.mjs 產生（NGSL 1.2 + TSL 1.2 + BSL 1.20 + ECDICT）
+// 完整題庫由 scripts/build-words.mjs 產生（TSL 1.2 + BSL 1.20 + ECDICT）
 import allWords from './data/words.json'
 // 手寫例句（以單字為 key）
 import examples from './data/examples.json'
@@ -55,7 +55,7 @@ function withAiExample(w, ai) {
   return e ? { ...w, example: e.example, exampleZh: e.exampleZh, aiExample: true } : w
 }
 
-// source：all / custom / TSL / NGSL / BSL（BSL 含同時在 TSL 裡的字）
+// source：all / custom / TSL / BSL（BSL 含同時在 TSL 裡的字）
 export function loadCards(source = 'all') {
   const ai = load('wordExamples', {})
   const custom = loadCustomWords().map((w) =>
@@ -64,16 +64,13 @@ export function loadCards(source = 'all') {
   if (source === 'custom') return custom
   const builtIn = builtInBase.map((w) => withAiExample(w, ai))
   const tsl = builtIn.filter((w) => w.list === 'TSL')
-  const ngsl = builtIn.filter((w) => w.list === 'NGSL')
   const bslOnly = builtIn.filter((w) => w.list === 'BSL')
   if (source === 'TSL') return tsl
-  if (source === 'NGSL') return ngsl
   if (source === 'BSL') return builtIn.filter((w) => w.list === 'BSL' || w.bsl)
-  // 「全部」時 TSL（多益字）、NGSL（常用字）、BSL（商業字）依頻率交錯排列，新卡才不會一直是 the、be、and
+  // 「全部」時 TSL（多益字）與 BSL（商業字）依頻率交錯排列
   const mixed = []
-  for (let i = 0; i < Math.max(tsl.length, ngsl.length, bslOnly.length); i++) {
+  for (let i = 0; i < Math.max(tsl.length, bslOnly.length); i++) {
     if (tsl[i]) mixed.push(tsl[i])
-    if (ngsl[i]) mixed.push(ngsl[i])
     if (bslOnly[i]) mixed.push(bslOnly[i])
   }
   return [...custom, ...mixed]

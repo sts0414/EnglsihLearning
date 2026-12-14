@@ -81,10 +81,6 @@ export default function App() {
       <footer className="footer">
         <p>
           單字表來源：
-          <a href="https://www.newgeneralservicelist.com/" target="_blank" rel="noreferrer">
-            New General Service List (NGSL) 1.2
-          </a>
-          、
           <a href="https://www.newgeneralservicelist.com/toeic-service-list" target="_blank" rel="noreferrer">
             TOEIC Service List (TSL) 1.2
           </a>
