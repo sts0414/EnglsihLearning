@@ -15,7 +15,7 @@ npm run preview  # 預覽 build 後的結果
 
 - `src/App.jsx`：導覽列與頁面切換
 - `src/components/`：各頁面元件
-- `src/data/words.json`：完整題庫（NGSL 1.2 + TSL 1.2，共 4,059 字），由 `npm run build:words` 產生
+- `src/data/words.json`：完整題庫（NGSL 1.2 + TSL 1.2 + BSL 1.20，共 5,226 字；BSL 與 TSL 重複的 576 字標 `bsl: true`），由 `npm run build:words` 產生
 - `src/data/examples.json`：手寫例句與中文翻譯
 - `scripts/build-words.mjs`、`data-src/`：題庫合併腳本與原始單字表
 - `src/storage.js`：localStorage 讀寫
@@ -38,6 +38,6 @@ npm run build:words
 
 ## 資料來源與授權
 
-- NGSL 1.2、TSL 1.2：Browne, C., Culligan, B. & Phillips, J.，CC BY-SA 4.0（https://www.newgeneralservicelist.com/）。`data-src/` 內為原始單字表，`src/data/words.json` 為加上中文釋義的衍生資料，同樣以 CC BY-SA 4.0 分享
+- NGSL 1.2、TSL 1.2、BSL 1.20：Browne, C., Culligan, B. & Phillips, J.，CC BY-SA 4.0（https://www.newgeneralservicelist.com/）。`data-src/` 內為原始單字表，`src/data/words.json` 為加上中文釋義的衍生資料，同樣以 CC BY-SA 4.0 分享
 - 中文釋義：ECDICT（MIT）
 - 本站與 ETS 無關，不使用官方試題或市售書籍內容。

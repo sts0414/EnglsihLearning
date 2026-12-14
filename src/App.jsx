@@ -88,6 +88,10 @@ export default function App() {
           <a href="https://www.newgeneralservicelist.com/toeic-service-list" target="_blank" rel="noreferrer">
             TOEIC Service List (TSL) 1.2
           </a>
+          、
+          <a href="https://www.newgeneralservicelist.com/business-service-list" target="_blank" rel="noreferrer">
+            Business Service List (BSL) 1.20
+          </a>
           ，Browne, C., Culligan, B. &amp; Phillips, J.，採用{' '}
           <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">
             CC BY-SA 4.0

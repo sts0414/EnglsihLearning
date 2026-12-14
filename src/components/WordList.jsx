@@ -54,7 +54,9 @@ export default function WordList() {
             ? !!reviews[w.id]?.mastered
             : list === 'want'
               ? !!reviews[w.id]?.want
-              : w.list === list)) &&
+              : list === 'BSL'
+                ? w.list === 'BSL' || !!w.bsl
+                : w.list === list)) &&
         (!q ||
           w.word.toLowerCase().includes(q) ||
           w.zh.includes(q) ||
@@ -92,6 +94,7 @@ export default function WordList() {
           <option value="自訂">自訂</option>
           <option value="TSL">多益字 TSL</option>
           <option value="NGSL">常用字 NGSL</option>
+          <option value="BSL">商業字 BSL</option>
           <option value="want">想了解</option>
           <option value="mastered">已熟記</option>
         </select>
@@ -109,7 +112,7 @@ export default function WordList() {
               </button>
               {w.ipa && <span className="pos">/{w.ipa}/</span>}
               {w.source !== 'builtin' && w.pos && <span className="pos">{w.pos}</span>}
-              <span className="tag">{w.list}</span>
+              <span className="tag">{w.bsl ? `${w.list}・BSL` : w.list}</span>
             </div>
             <span className="zh">{w.zh}</span>
             {w.example && (
