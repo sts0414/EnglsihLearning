@@ -107,6 +107,10 @@ export default function Review() {
             今天已學 {summary.newToday} 個新單字。
             {summary.mastered > 0 && `已熟記 ${summary.mastered} 個（不會出現在複習裡，可在單字列表取消）。`}
           </p>
+          <p className="hint">
+            新單字只會從單字列表點了「看過了」的字抽（自己輸入的單字也一樣）。目前有 {summary.seenWaiting} 個看過了、等待複習。
+            {summary.seenWaiting === 0 && ' 先到「單字列表」把看過的字點「看過了」吧。'}
+          </p>
           <div className="form-actions">
             <button className="primary" onClick={start} disabled={total === 0}>
               {total ? `開始複習（${total} 張）` : '今天沒有要複習的卡片'}

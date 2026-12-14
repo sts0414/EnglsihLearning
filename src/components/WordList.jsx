@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { listLabel, loadCards, loadReviews, matchesList, setMastered, updateReview } from '../reviews.js'
+import { listLabel, loadCards, loadReviews, matchesList, setMastered, setSeen, updateReview } from '../reviews.js'
+import { isSeen } from '../srs.js'
 import { scheduleSync } from '../sync.js'
 import { speak } from '../speak.js'
 import { loadSettings } from '../settings.js'
@@ -33,6 +34,13 @@ export default function WordList() {
     scheduleSync()
   }
 
+  // 「看過了」：點了之後這個字才會進入每日複習的新單字
+  function toggleSeen(w) {
+    setSeen(w.id, !reviews[w.id]?.seen)
+    setReviews(loadReviews())
+    scheduleSync()
+  }
+
   function toggleMastered(w) {
     setMastered(w.id, !reviews[w.id]?.mastered)
     setJustMastered((s) => new Set(s).add(w.id))
@@ -52,7 +60,9 @@ export default function WordList() {
         (list === 'all' ||
           (list === 'mastered'
             ? !!reviews[w.id]?.mastered
-            : list === 'want'
+            : list === 'seen'
+              ? isSeen(w, reviews[w.id]) && !reviews[w.id]?.due
+              : list === 'want'
               ? !!reviews[w.id]?.want
               : list === 'ai'
                 ? !!w.aiExample
@@ -94,6 +104,7 @@ export default function WordList() {
           <option value="自訂">自訂</option>
           <option value="TSL">多益字 TSL</option>
           <option value="BSL">商業字 BSL</option>
+          <option value="seen">看過了（等待複習）</option>
           <option value="want">想了解</option>
           <option value="ai">AI 例句</option>
           <option value="mastered">已熟記</option>
@@ -126,6 +137,19 @@ export default function WordList() {
               <span className="hint">例句準備中（請 Claude 專案產生後，下次同步就會出現）</span>
             )}
             <div className="item-actions">
+              {/* 看過了：已經在複習排程中或已熟記的字不需要 */}
+              {reviews[w.id]?.due ? (
+                <span className="seen-note">複習中</span>
+              ) : (
+                !reviews[w.id]?.mastered && (
+                  <button
+                    className={`seen-btn ${reviews[w.id]?.seen ? 'on' : ''}`}
+                    onClick={() => toggleSeen(w)}
+                  >
+                    {reviews[w.id]?.seen ? '✓ 看過了' : '看過了'}
+                  </button>
+                )
+              )}
               {/* 已經有例句就不需要「想了解」；例句產生後標記會在同步時自動取消 */}
               {(!w.example || reviews[w.id]?.want) && (
                 <button

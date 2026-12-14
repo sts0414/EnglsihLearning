@@ -76,7 +76,12 @@ function startOfDay(d) {
   return x
 }
 
-// 建立今天的複習佇列：先到期的舊卡，再補新卡（每天新卡上限 newLimit）
+// 新卡要先在單字列表點「看過了」才會進入複習（自己輸入的字也一樣）
+export function isSeen(card, state) {
+  return !!state?.seen
+}
+
+// 建立今天的複習佇列：先到期的舊卡，再補新卡（每天新卡上限 newLimit，只從「看過了」的字抽，先標的先出）
 export function buildQueue(cards, states, { newLimit = 20, now = new Date() } = {}) {
   const today = startOfDay(now).getTime()
   const due = []
@@ -86,13 +91,18 @@ export function buildQueue(cards, states, { newLimit = 20, now = new Date() } = 
     if (s.firstSeen && Date.parse(s.firstSeen) >= today) newToday++
   }
   let mastered = 0
+  let unseen = 0
   for (const c of cards) {
     const s = states[c.id]
     if (s?.mastered) mastered++
-    else if (!s || !s.due) fresh.push(c)
-    else if (Date.parse(s.due) <= now.getTime()) due.push(c)
+    else if (!s || !s.due) {
+      if (isSeen(c, s)) fresh.push(c)
+      else unseen++
+    } else if (Date.parse(s.due) <= now.getTime()) due.push(c)
   }
   due.sort((a, b) => Date.parse(states[a.id].due) - Date.parse(states[b.id].due))
+  const seenAt = (c) => Date.parse(states[c.id]?.seenAt || 0) || 0
+  fresh.sort((a, b) => seenAt(a) - seenAt(b)) // 先標的先出
   const newCount = Math.max(0, newLimit - newToday)
-  return { due, fresh: fresh.slice(0, newCount), newToday, newLimit, mastered }
+  return { due, fresh: fresh.slice(0, newCount), seenWaiting: fresh.length, newToday, newLimit, mastered, unseen }
 }
