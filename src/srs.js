@@ -76,9 +76,9 @@ function startOfDay(d) {
   return x
 }
 
-// 新卡要先在單字列表點「看過了」才會進入複習；自己在「我的單字本」輸入的字本來就看過，直接算
+// 新卡要先在單字列表點「看過了」才會進入複習（自己輸入的字也一樣）
 export function isSeen(card, state) {
-  return card.source === 'custom' || !!state?.seen
+  return !!state?.seen
 }
 
 // 建立今天的複習佇列：先到期的舊卡，再補新卡（每天新卡上限 newLimit，只從「看過了」的字抽，先標的先出）
@@ -102,7 +102,7 @@ export function buildQueue(cards, states, { newLimit = 20, now = new Date() } = 
   }
   due.sort((a, b) => Date.parse(states[a.id].due) - Date.parse(states[b.id].due))
   const seenAt = (c) => Date.parse(states[c.id]?.seenAt || 0) || 0
-  fresh.sort((a, b) => seenAt(a) - seenAt(b)) // 穩定排序：同時間（自訂字）維持原本順序
+  fresh.sort((a, b) => seenAt(a) - seenAt(b)) // 先標的先出
   const newCount = Math.max(0, newLimit - newToday)
   return { due, fresh: fresh.slice(0, newCount), seenWaiting: fresh.length, newToday, newLimit, mastered, unseen }
 }
