@@ -55,23 +55,23 @@ function withAiExample(w, ai) {
   return e ? { ...w, example: e.example, exampleZh: e.exampleZh, aiExample: true } : w
 }
 
-// 單字的來源標籤，例如「TSL・BSL・大考 L3」
+// 單字的來源標籤，例如「TSL・BSL・自己輸入」（大考字表在網站上統一叫「自己輸入」，不分級別）
 export function listLabel(w) {
   if (w.source !== 'builtin') return w.list
-  const parts = [w.list === 'CEEC' ? `大考 L${w.ceec}` : w.list]
+  const parts = [w.list === 'CEEC' ? '自己輸入' : w.list]
   if (w.bsl) parts.push('BSL')
-  if (w.ceec && w.list !== 'CEEC') parts.push(`大考 L${w.ceec}`)
+  if (w.ceec && w.list !== 'CEEC') parts.push('自己輸入')
   return parts.join('・')
 }
 
-// 是否符合篩選：TSL / BSL（含同時在 TSL 的字）/ L3–L6（大考級別，含已在 TSL、BSL 的字）
+// 是否符合篩選：TSL / BSL（含同時在 TSL 的字）/ CEEC＝自己輸入（含已在 TSL、BSL 的字）
 export function matchesList(w, list) {
   if (list === 'BSL') return w.list === 'BSL' || !!w.bsl
-  if (/^L[3-6]$/.test(list)) return w.ceec === Number(list[1])
+  if (list === 'CEEC') return w.list === 'CEEC' || !!w.ceec
   return w.list === list
 }
 
-// source：all / custom / TSL / BSL / L3–L6
+// source：all / custom / TSL / BSL / CEEC
 export function loadCards(source = 'all') {
   const ai = load('wordExamples', {})
   const custom = loadCustomWords().map((w) =>

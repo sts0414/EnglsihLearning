@@ -92,9 +92,7 @@ export default function WordList() {
           <option value="自訂">自訂</option>
           <option value="TSL">多益字 TSL</option>
           <option value="BSL">商業字 BSL</option>
-          {[3, 4, 5, 6].map((n) => (
-            <option key={n} value={`L${n}`}>大考 Level {n}</option>
-          ))}
+          <option value="CEEC">自己輸入</option>
           <option value="want">想了解</option>
           <option value="mastered">已熟記</option>
         </select>
