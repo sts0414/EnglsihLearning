@@ -85,10 +85,13 @@ export default function Review() {
           <label>
             複習範圍
             <select value={source} onChange={(e) => setSource(e.target.value)}>
-              <option value="all">全部（自訂 + 多益字 + 商業字）</option>
+              <option value="all">全部（自訂 + 多益字 + 商業字 + 大考字）</option>
               <option value="custom">我的單字本</option>
               <option value="TSL">多益字 TSL（1,250 字）</option>
               <option value="BSL">商業字 BSL（1,743 字）</option>
+              {[3, 4, 5, 6].map((n) => (
+                <option key={n} value={`L${n}`}>大考 Level {n}</option>
+              ))}
             </select>
           </label>
           <label>

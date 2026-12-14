@@ -92,7 +92,7 @@ export default function App() {
           <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">
             CC BY-SA 4.0
           </a>
-          授權。中文釋義：
+          授權。級別字表：大考中心「高中英文參考詞彙表」Level 3–6。中文釋義：
           <a href="https://github.com/skywind3000/ECDICT" target="_blank" rel="noreferrer">
             ECDICT
           </a>

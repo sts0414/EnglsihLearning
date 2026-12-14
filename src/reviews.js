@@ -1,6 +1,6 @@
 // 單字卡複習進度：存在 localStorage 的 el:reviews（以卡片 id 為 key）
 import { load, save } from './storage.js'
-// 完整題庫由 scripts/build-words.mjs 產生（TSL 1.2 + BSL 1.20 + ECDICT）
+// 完整題庫由 scripts/build-words.mjs 產生（TSL 1.2 + BSL 1.20 + 大考 Level 3–6 + ECDICT）
 import allWords from './data/words.json'
 // 手寫例句（以單字為 key）
 import examples from './data/examples.json'
@@ -55,7 +55,23 @@ function withAiExample(w, ai) {
   return e ? { ...w, example: e.example, exampleZh: e.exampleZh, aiExample: true } : w
 }
 
-// source：all / custom / TSL / BSL（BSL 含同時在 TSL 裡的字）
+// 單字的來源標籤，例如「TSL・BSL・大考 L3」
+export function listLabel(w) {
+  if (w.source !== 'builtin') return w.list
+  const parts = [w.list === 'CEEC' ? `大考 L${w.ceec}` : w.list]
+  if (w.bsl) parts.push('BSL')
+  if (w.ceec && w.list !== 'CEEC') parts.push(`大考 L${w.ceec}`)
+  return parts.join('・')
+}
+
+// 是否符合篩選：TSL / BSL（含同時在 TSL 的字）/ L3–L6（大考級別，含已在 TSL、BSL 的字）
+export function matchesList(w, list) {
+  if (list === 'BSL') return w.list === 'BSL' || !!w.bsl
+  if (/^L[3-6]$/.test(list)) return w.ceec === Number(list[1])
+  return w.list === list
+}
+
+// source：all / custom / TSL / BSL / L3–L6
 export function loadCards(source = 'all') {
   const ai = load('wordExamples', {})
   const custom = loadCustomWords().map((w) =>
@@ -65,13 +81,14 @@ export function loadCards(source = 'all') {
   const builtIn = builtInBase.map((w) => withAiExample(w, ai))
   const tsl = builtIn.filter((w) => w.list === 'TSL')
   const bslOnly = builtIn.filter((w) => w.list === 'BSL')
-  if (source === 'TSL') return tsl
-  if (source === 'BSL') return builtIn.filter((w) => w.list === 'BSL' || w.bsl)
-  // 「全部」時 TSL（多益字）與 BSL（商業字）依頻率交錯排列
+  if (source !== 'all') return builtIn.filter((w) => matchesList(w, source))
+  // 「全部」時 TSL（多益字）、BSL（商業字）、大考字依頻率交錯排列
+  const ceec = builtIn.filter((w) => w.list === 'CEEC')
   const mixed = []
-  for (let i = 0; i < Math.max(tsl.length, bslOnly.length); i++) {
+  for (let i = 0; i < Math.max(tsl.length, bslOnly.length, ceec.length); i++) {
     if (tsl[i]) mixed.push(tsl[i])
     if (bslOnly[i]) mixed.push(bslOnly[i])
+    if (ceec[i]) mixed.push(ceec[i])
   }
   return [...custom, ...mixed]
 }

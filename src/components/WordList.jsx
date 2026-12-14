@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { loadCards, loadReviews, setMastered, updateReview } from '../reviews.js'
+import { listLabel, loadCards, loadReviews, matchesList, setMastered, updateReview } from '../reviews.js'
 import { scheduleSync } from '../sync.js'
 import { speak } from '../speak.js'
 import { loadSettings } from '../settings.js'
@@ -54,9 +54,7 @@ export default function WordList() {
             ? !!reviews[w.id]?.mastered
             : list === 'want'
               ? !!reviews[w.id]?.want
-              : list === 'BSL'
-                ? w.list === 'BSL' || !!w.bsl
-                : w.list === list)) &&
+              : matchesList(w, list))) &&
         (!q ||
           w.word.toLowerCase().includes(q) ||
           w.zh.includes(q) ||
@@ -94,6 +92,9 @@ export default function WordList() {
           <option value="自訂">自訂</option>
           <option value="TSL">多益字 TSL</option>
           <option value="BSL">商業字 BSL</option>
+          {[3, 4, 5, 6].map((n) => (
+            <option key={n} value={`L${n}`}>大考 Level {n}</option>
+          ))}
           <option value="want">想了解</option>
           <option value="mastered">已熟記</option>
         </select>
@@ -111,7 +112,7 @@ export default function WordList() {
               </button>
               {w.ipa && <span className="pos">/{w.ipa}/</span>}
               {w.source !== 'builtin' && w.pos && <span className="pos">{w.pos}</span>}
-              <span className="tag">{w.bsl ? `${w.list}・BSL` : w.list}</span>
+              <span className="tag">{listLabel(w)}</span>
             </div>
             <span className="zh">{w.zh}</span>
             {w.example && (

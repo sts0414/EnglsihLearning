@@ -15,7 +15,7 @@ npm run preview  # 預覽 build 後的結果
 
 - `src/App.jsx`：導覽列與頁面切換
 - `src/components/`：各頁面元件
-- `src/data/words.json`：完整題庫（TSL 1.2 + BSL 1.20，共 2,417 字；NGSL 常用字太簡單已移除；BSL 與 TSL 重複的 576 字標 `bsl: true`），由 `npm run build:words` 產生
+- `src/data/words.json`：完整題庫（TSL 1.2 + BSL 1.20 + 大考 Level 3–6，共 5,530 字；NGSL 常用字太簡單已移除；大考級別存在 `ceec` 欄位；BSL 與 TSL 重複的 576 字標 `bsl: true`），由 `npm run build:words` 產生
 - `src/data/examples.json`：手寫例句與中文翻譯
 - `scripts/build-words.mjs`、`data-src/`：題庫合併腳本與原始單字表
 - `src/storage.js`：localStorage 讀寫
