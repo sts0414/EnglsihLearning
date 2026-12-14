@@ -81,18 +81,18 @@ export default function App() {
       <footer className="footer">
         <p>
           單字表來源：
-          <a href="https://www.newgeneralservicelist.com/" target="_blank" rel="noreferrer">
-            New General Service List (NGSL) 1.2
-          </a>
-          、
           <a href="https://www.newgeneralservicelist.com/toeic-service-list" target="_blank" rel="noreferrer">
             TOEIC Service List (TSL) 1.2
+          </a>
+          、
+          <a href="https://www.newgeneralservicelist.com/business-service-list" target="_blank" rel="noreferrer">
+            Business Service List (BSL) 1.20
           </a>
           ，Browne, C., Culligan, B. &amp; Phillips, J.，採用{' '}
           <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">
             CC BY-SA 4.0
           </a>
-          授權。中文釋義：
+          授權。級別字表：大考中心「高中英文參考詞彙表」Level 3–6。中文釋義：
           <a href="https://github.com/skywind3000/ECDICT" target="_blank" rel="noreferrer">
             ECDICT
           </a>

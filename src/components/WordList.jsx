@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { loadCards, loadReviews, setMastered, updateReview } from '../reviews.js'
+import { listLabel, loadCards, loadReviews, matchesList, setMastered, updateReview } from '../reviews.js'
 import { scheduleSync } from '../sync.js'
 import { speak } from '../speak.js'
 import { loadSettings } from '../settings.js'
@@ -54,7 +54,9 @@ export default function WordList() {
             ? !!reviews[w.id]?.mastered
             : list === 'want'
               ? !!reviews[w.id]?.want
-              : w.list === list)) &&
+              : list === 'ai'
+                ? !!w.aiExample
+                : matchesList(w, list))) &&
         (!q ||
           w.word.toLowerCase().includes(q) ||
           w.zh.includes(q) ||
@@ -91,8 +93,9 @@ export default function WordList() {
           <option value="all">全部</option>
           <option value="自訂">自訂</option>
           <option value="TSL">多益字 TSL</option>
-          <option value="NGSL">常用字 NGSL</option>
+          <option value="BSL">商業字 BSL</option>
           <option value="want">想了解</option>
+          <option value="ai">AI 例句</option>
           <option value="mastered">已熟記</option>
         </select>
       </div>
@@ -109,7 +112,7 @@ export default function WordList() {
               </button>
               {w.ipa && <span className="pos">/{w.ipa}/</span>}
               {w.source !== 'builtin' && w.pos && <span className="pos">{w.pos}</span>}
-              <span className="tag">{w.list}</span>
+              <span className="tag">{listLabel(w)}</span>
             </div>
             <span className="zh">{w.zh}</span>
             {w.example && (
@@ -123,12 +126,15 @@ export default function WordList() {
               <span className="hint">例句準備中（請 Claude 專案產生後，下次同步就會出現）</span>
             )}
             <div className="item-actions">
-              <button
-                className={`want-btn ${reviews[w.id]?.want ? 'on' : ''}`}
-                onClick={() => toggleWant(w)}
-              >
-                {reviews[w.id]?.want ? '★ 想了解' : '☆ 想了解'}
-              </button>
+              {/* 已經有例句就不需要「想了解」；例句產生後標記會在同步時自動取消 */}
+              {(!w.example || reviews[w.id]?.want) && (
+                <button
+                  className={`want-btn ${reviews[w.id]?.want ? 'on' : ''}`}
+                  onClick={() => toggleWant(w)}
+                >
+                  {reviews[w.id]?.want ? '★ 想了解' : '☆ 想了解'}
+                </button>
+              )}
               <button
                 className={`mastered-btn ${reviews[w.id]?.mastered ? 'on' : ''}`}
                 onClick={() => toggleMastered(w)}
