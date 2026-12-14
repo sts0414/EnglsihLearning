@@ -85,11 +85,10 @@ export default function Review() {
           <label>
             複習範圍
             <select value={source} onChange={(e) => setSource(e.target.value)}>
-              <option value="all">全部（自訂 + 多益字 + 商業字 + 自己輸入）</option>
+              <option value="all">全部（我的單字本 + 多益字 + 商業字）</option>
               <option value="custom">我的單字本</option>
               <option value="TSL">多益字 TSL（1,250 字）</option>
               <option value="BSL">商業字 BSL（1,743 字）</option>
-              <option value="CEEC">自己輸入</option>
             </select>
           </label>
           <label>

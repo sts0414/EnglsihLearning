@@ -55,34 +55,37 @@ function withAiExample(w, ai) {
   return e ? { ...w, example: e.example, exampleZh: e.exampleZh, aiExample: true } : w
 }
 
-// 單字的來源標籤，例如「TSL・BSL・自己輸入」（大考字表在網站上統一叫「自己輸入」，不分級別）
+// 大考字表的字在網站上視同「自訂」（我的單字本），不分級別
+const isCeec = (w) => w.list === 'CEEC' || !!w.ceec
+
+// 單字的來源標籤，例如「TSL・BSL・自訂」
 export function listLabel(w) {
   if (w.source !== 'builtin') return w.list
-  const parts = [w.list === 'CEEC' ? '自己輸入' : w.list]
+  const parts = [w.list === 'CEEC' ? '自訂' : w.list]
   if (w.bsl) parts.push('BSL')
-  if (w.ceec && w.list !== 'CEEC') parts.push('自己輸入')
+  if (w.ceec && w.list !== 'CEEC') parts.push('自訂')
   return parts.join('・')
 }
 
-// 是否符合篩選：TSL / BSL（含同時在 TSL 的字）/ CEEC＝自己輸入（含已在 TSL、BSL 的字）
+// 是否符合篩選：TSL / BSL（含同時在 TSL 的字）/ 自訂（我的單字本＋大考字表，含已在 TSL、BSL 的字）
 export function matchesList(w, list) {
   if (list === 'BSL') return w.list === 'BSL' || !!w.bsl
-  if (list === 'CEEC') return w.list === 'CEEC' || !!w.ceec
+  if (list === '自訂') return w.list === '自訂' || isCeec(w)
   return w.list === list
 }
 
-// source：all / custom / TSL / BSL / CEEC
+// source：all / custom（我的單字本＋大考字表）/ TSL / BSL
 export function loadCards(source = 'all') {
   const ai = load('wordExamples', {})
   const custom = loadCustomWords().map((w) =>
     withAiExample({ ...w, id: `c:${w.id}`, source: 'custom', list: '自訂' }, ai),
   )
-  if (source === 'custom') return custom
   const builtIn = builtInBase.map((w) => withAiExample(w, ai))
+  if (source === 'custom') return [...custom, ...builtIn.filter(isCeec)]
   const tsl = builtIn.filter((w) => w.list === 'TSL')
   const bslOnly = builtIn.filter((w) => w.list === 'BSL')
   if (source !== 'all') return builtIn.filter((w) => matchesList(w, source))
-  // 「全部」時 TSL（多益字）、BSL（商業字）、大考字依頻率交錯排列
+  // 「全部」時 TSL（多益字）、BSL（商業字）、大考字依頻率交錯排列，自己打的字放最前面
   const ceec = builtIn.filter((w) => w.list === 'CEEC')
   const mixed = []
   for (let i = 0; i < Math.max(tsl.length, bslOnly.length, ceec.length); i++) {

@@ -92,7 +92,6 @@ export default function WordList() {
           <option value="自訂">自訂</option>
           <option value="TSL">多益字 TSL</option>
           <option value="BSL">商業字 BSL</option>
-          <option value="CEEC">自己輸入</option>
           <option value="want">想了解</option>
           <option value="mastered">已熟記</option>
         </select>
