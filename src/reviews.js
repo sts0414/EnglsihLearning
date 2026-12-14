@@ -36,6 +36,11 @@ export function setMastered(id, mastered) {
   saveReviews(all)
 }
 
+// 標記／取消「看過了」：只有看過了的新字才會進入每日複習（存在複習狀態裡，會同步到雲端）
+export function setSeen(id, seen) {
+  updateReview(id, seen ? { seen: true, seenAt: new Date().toISOString() } : { seen: false })
+}
+
 // 例句已產生（或本來就有例句）的字，自動取消「想了解」標記；回傳是否有改動
 // 用新的 updatedAt 寫入，同步時才會蓋過雲端與其他裝置上較舊的標記
 export function clearAnsweredWants() {
