@@ -137,11 +137,11 @@ export default function WordList() {
               <span className="hint">例句準備中（請 Claude 專案產生後，下次同步就會出現）</span>
             )}
             <div className="item-actions">
-              {/* 看過了：已經在複習排程中或已熟記的字不需要 */}
-              {reviews[w.id]?.due ? (
+              {/* 看過了：已熟記的字不顯示；已在單字卡複習評分過（有下次複習日）的字顯示「複習中」 */}
+              {reviews[w.id]?.mastered ? null : reviews[w.id]?.due ? (
                 <span className="seen-note">複習中</span>
               ) : (
-                !reviews[w.id]?.mastered && (
+                (
                   <button
                     className={`seen-btn ${reviews[w.id]?.seen ? 'on' : ''}`}
                     onClick={() => toggleSeen(w)}
