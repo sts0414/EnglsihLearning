@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { loadAllCustomWords, saveAllCustomWords, loadCustomWords, newId } from '../customWords.js'
 import { scheduleSync } from '../sync.js'
+import { findBuiltInWord, normalizeWord } from '../wordLookup.js'
+import { listLabel } from '../reviews.js'
 
 const EMPTY = { word: '', pos: '', zh: '', example: '', exampleZh: '' }
 const POS_OPTIONS = ['', 'n.', 'v.', 'adj.', 'adv.', 'prep.', 'conj.', 'phr.']
@@ -10,6 +12,10 @@ export default function CustomWords() {
   const [form, setForm] = useState(EMPTY)
   const [editingId, setEditingId] = useState(null)
   const [error, setError] = useState('')
+
+  // 邊輸入邊檢查：和內建字庫或自己的單字本重複就提示
+  const editingWord = words.find((w) => w.id === editingId)
+  const duplicate = findDuplicate(form.word, words, editingId, editingWord)
 
   // 雲端同步完成後重新讀取本機資料
   useEffect(() => {
@@ -34,11 +40,8 @@ export default function CustomWords() {
       setError('請填寫英文單字和中文意思')
       return
     }
-    const dup = words.find(
-      (w) => w.word.toLowerCase() === word.toLowerCase() && w.id !== editingId,
-    )
-    if (dup) {
-      setError(`「${word}」已經在你的單字本裡了`)
+    if (duplicate) {
+      setError(duplicate)
       return
     }
     const now = new Date().toISOString()
@@ -105,6 +108,7 @@ export default function CustomWords() {
             enterKeyHint="next"
           />
         </label>
+        {duplicate && <p className="error">{duplicate}</p>}
         <label>
           詞性
           <select value={form.pos} onChange={set('pos')}>
@@ -135,9 +139,9 @@ export default function CustomWords() {
             placeholder="例如 我們需要協商價格。"
           />
         </label>
-        {error && <p className="error">{error}</p>}
+        {error && error !== duplicate && <p className="error">{error}</p>}
         <div className="form-actions">
-          <button type="submit" className="primary">
+          <button type="submit" className="primary" disabled={!!duplicate}>
             {editingId ? '儲存修改' : '加入單字本'}
           </button>
           {editingId && (
@@ -155,6 +159,7 @@ export default function CustomWords() {
             <div className="word-head">
               <span className="word">{w.word}</span>
               {w.pos && <span className="pos">{w.pos}</span>}
+              {findBuiltInWord(w.word) && <span className="dup-tag">字庫已有</span>}
             </div>
             <span className="zh">{w.zh}</span>
             {w.example && <span className="example">{w.example}</span>}
@@ -168,4 +173,19 @@ export default function CustomWords() {
       </ul>
     </section>
   )
+}
+
+// 回傳重複的說明文字；沒有重複回傳空字串
+function findDuplicate(input, words, editingId, editingWord) {
+  const key = normalizeWord(input)
+  if (!key) return ''
+  const mine = words.find((w) => normalizeWord(w.word) === key && w.id !== editingId)
+  if (mine) return `「${mine.word}」已經在你的單字本裡了`
+  // 編輯舊的字且英文沒改時不擋，讓之前加過的重複字還能修改中文或例句
+  if (editingWord && normalizeWord(editingWord.word) === key) return ''
+  const built = findBuiltInWord(key)
+  if (built) {
+    return `「${built.word}」已經在內建字庫（${listLabel({ ...built, source: 'builtin' })}）裡：${built.zh}。可以到單字列表搜尋它。`
+  }
+  return ''
 }
