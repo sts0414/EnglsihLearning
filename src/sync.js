@@ -3,7 +3,7 @@ import { supabase } from './supabase.js'
 import { load, save } from './storage.js'
 import { loadAllCustomWords, saveAllCustomWords } from './customWords.js'
 import { mergeById } from './merge.js'
-import { clearAnsweredWants, loadReviews, saveReviews } from './reviews.js'
+import { clearAnsweredWants, loadReviews, migrateFamilyReviews, saveReviews } from './reviews.js'
 
 // ---- 同步狀態（給畫面顯示用）----
 let state = { status: supabase ? 'signed-out' : 'off', lastSynced: null, error: '' }
@@ -130,6 +130,8 @@ export async function syncNow() {
         await syncExamples().catch(() => {})
         // 已經有例句的字自動取消「想了解」；有改到就再同步一次，把取消送上雲端
         if (clearAnsweredWants()) again = true
+        // 雲端下載到舊的衍生字進度時，交給字族主卡
+        if (migrateFamilyReviews()) again = true
         setState({ status: 'synced', lastSynced: new Date() })
         window.dispatchEvent(new Event('el:synced'))
       } catch (e) {

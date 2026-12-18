@@ -1,0 +1,621 @@
+abbreviate abbreviation
+aborigine aboriginal
+abstract abstraction
+abundant abundance
+accelerate acceleration
+accident accidental
+accommodate accommodation
+accomplish accomplishment
+accord accordance
+account accountable accountability +accounting +accountant
+accrue accrual
+accumulate accumulation
+accurate accurately
+accuse accusation
+acquaint acquaintance
+adapt adapter adaptation
+addict addiction
+additional additionally
+adequate adequately
+admire admirable admiration
+admit admission
+adolescent adolescence
+adopt adoption
+advertise advertiser
+advise advisor advisory advisable
+affect +affection
+afford affordable
+agriculture agricultural
+alcohol alcoholic
+allocate allocation
+alternative alternatively +alternate
+amortize amortization
+analytic analytical
+announce announcer
+annoy annoyance
+annual annually annualize
+anticipate anticipation
+appreciate appreciation
+appropriate appropriately
+approve approval
+approximate approximation
+architect architecture architectural
+assert assertion
+assign assignment
+assist assistant assistance
+associate association
+assure assurance
+atom atomic
+attendant attendance
+attract attraction attractive
+audit auditor
+authority authorize authorization +author
+available availability
+averse aversion
+bake baker bakery
+bare barely
+behavior behavioral
+bid bidder
+bless blessing
+browse browser
+brute brutal
+bulk bulky
+bureaucrat bureaucratic
+calculate calculator calculation
+capable capability
+capital capitalism capitalist capitalize capitalization
+captive captivity
+cater caterer
+celebrate celebration
+certify certificate certification
+champion championship
+chat chatter
+cheer cheerful
+chill chilly
+circulate circulation
+cite citation
+civil civilize civilization
+classify classification
+clinic clinical
+collective collectively
+collide collision
+column columnist
+combine combination
+command commander
+commission commissioner
+commit commitment +committee
+communicate communication communicative
+commute commuter
+companion companionship
+compensate compensation
+competent competence competency
+competitive competitiveness
+complex complexity
+comply complicate complication
+compose composer
+composite +composition
+compute computation
+concentrate concentration
+concept conception
+concern +concerning
+conclude conclusion
+condition conditional conditioner
+conduct conductor
+confess confession
+confident confidence +confidential
+confront confrontation
+confuse confusion
+congratulate congratulation
+connect connection
+consequent consequence
+conserve conservation +conservative
+considerate +consideration
+consistent consistency consistently
+console consolation
+consolidate consolidation
+constituent constituency
+constitute constitution constitutional
+construct construction constructive
+consult consultation
+consultant consultancy
+consume consumer
+contemplate contemplation
+continent continental
+contingent contingency
+continual continually
+continuous continuously
+contract contractor +contraction
+contradict contradiction
+contribute contributor contribution
+convenient convenience conveniently
+convention conventional
+convict conviction
+cooperate cooperation cooperative
+coordinate coordinator coordination
+cord cordless
+corporate corporation
+correlate correlation
+correspondent correspondence
+corrupt corruption
+cosmetic cosmetics
+counsel counselor
+coward cowardly
+creative creativity
+credible credibility
+credit creditor
+critic critical criticism criticize
+crook +crooked
+cruise cruiser
+crunch crunchy
+current +currency
+dealer dealership
+declare declaration
+decorate decoration
+dedicate dedication
+deduct deduction
+defect defective
+defense defensive defensible
+definite +definition
+delegate delegation
+deliberate deliberately
+delight delightful
+democrat democratic
+demonstrate demonstration
+dense density
+dental dentist
+depart departure
+dependent dependence dependency
+deploy deployment
+deposit depositor
+depreciate depreciation
+depress depression
+derive derivative
+determine determination
+devalue devaluation
+devote devotion
+dictate dictation
+dictator dictatorship
+differentiate differentiation
+digest digestion
+digit +digital
+diligent diligence
+dine diner
+diplomat diplomatic
+disable disability
+disappoint disappointment
+disclose disclosure
+discriminate discrimination
+disgrace disgraceful
+dismiss dismissal
+dispense dispensable
+dispose disposal disposable
+disrupt disruption
+distinct distinction distinctive
+distinguish +distinguished
+distort distortion
+distract distractor distraction
+distribute distributor distribution
+disturb disturbance
+diverse diversity +diversion
+diversify diversification
+document documentation
+dominant dominance
+donate donation
+dread dreadful
+dust dusty
+dwell dwelling
+economic economics +economical economically
+edit editor edition editorial
+efficient efficiency efficiently
+elastic elasticity
+electron electronic electronics
+elevate +elevator
+eloquent eloquence
+emigrate emigration
+employ employee employer
+empower empowerment
+enclose enclosure
+endorse endorsement
+endure endurance
+enforce enforceable enforcement
+engage engagement
+engineer engineering +engine
+enhance enhancement
+enlarge enlargement
+enroll enrollment
+enthusiast enthusiastic
+entrepreneur entrepreneurial
+environmental environmentally
+envy envious
+equate equation
+erupt eruption
+escalate +escalator
+essential essentially
+estimate estimation
+ethic ethics ethical
+evaluate evaluation
+evident evidence
+exaggerate exaggeration
+exception exceptional
+excess excessive
+exclude exclusion
+exclusive exclusively
+execute execution +executive
+exempt exemption
+exhibit exhibition
+expedite +expedition
+experiment experimental
+expire expiration
+explicit explicitly
+explode explosion
+explore explorer exploration
+export exporter
+expose exposure
+external externality
+faith faithful
+familiar familiarity familiarize
+fascinate fascination
+fashion fashionable
+fate +fatal
+fertile fertility
+financial financially
+flexible flexibility
+fluctuate fluctuation
+fluent fluency
+fold +folder
+forecast forecaster
+formulate formulation
+fortunate fortunately
+found founder foundation
+fragrant fragrance
+freight freighter
+frequent frequency
+frustrate frustration
+fury furious
+generalize generalization
+generate generator +generation
+genetic genetics
+genuine genuinely
+geographic geographical
+globe global globally
+gloom gloomy
+glory glorious
+grace graceful
+graduate graduation
+graph graphic graphics
+grocer grocery
+guilt guilty
+hack hacker
+harm harmful
+hazard hazardous
+headquarters headquarter
+heaven heavenly
+hesitate hesitation
+hike hiker
+historic historical historically
+honor honorable
+hostile hostility
+housekeeper housekeep
+ideal ideally
+identify identification
+ignorant ignorance
+illustrate illustration
+imitate imitation
+immigrate immigration
+impair impairment
+imply implication
+import importer
+impose +imposing
+impress impression impressive
+incident incidental
+indifferent indifference
+indirect indirectly
+individual individually
+indoor indoors
+industrial industrialize
+inefficient inefficiency
+infect infection
+inflate inflation
+inform information
+initiate initiative
+inject injection
+innocent innocence
+inspect inspector inspection
+inspire inspiration
+install installation
+institute institution
+instruct instructor instruction
+insure insurer insurance
+insurgent insurgency
+integrate integration
+intelligent intelligence
+intense intensity intensive
+intent intently intention
+interact interaction interactive
+intern internship
+internal internally
+interpret interpreter interpretation
+interrupt interruption
+intrude intruder
+invade invasion
+inventor +inventory
+investigate investigator investigation
+irritate irritation
+isolate isolation
+issue issuer issuance
+jealous jealousy
+journal journalism journalist
+justify justification
+lecture lecturer
+leisure leisurely
+liberal liberalize liberalization
+liberate liberation
+liquidate liquidation
+literate +literature
+logic logical
+luxury luxurious
+macroeconomic macroeconomics
+magnet magnetic
+major +majority
+manage manager manageable managerial
+manipulate manipulation
+manufacture manufacturer
+margin marginal
+marvel marvelous
+material materially
+mature maturity
+maximize maximization
+mechanic mechanics mechanical
+meditate meditation
+mental mentality
+merge merger
+mess messy
+might mighty
+migrate migration
+mill miller
+miner +mineral
+minor +minority
+misery miserable
+mobile mobility
+modernize modernization
+modest modesty
+modify modification
+moist moisture
+moral morality +morale
+motive motivate motivation
+mourn mournful
+mow mower
+murder murderer
+mutual mutually
+mystery mysterious
+narrate narrator narrative
+navigate navigation
+negotiate negotiator negotiation
+newscast newscaster
+nominate nomination
+norm +normal
+obedient obedience
+oblige obligate obligation
+observe observer observation
+occasion occasional
+occupant occupancy
+odd +odds
+offense offensive
+operation operational
+opposite opposition
+oppress oppression
+opt option optional
+optimize optimization
+organ +organic +organism
+orient oriental +orientation
+origin original originality
+outdoor outdoors
+outrage outrageous
+par parity
+partial partially
+participate participation
+patriot patriotic
+pay payable
+peddle peddler
+pension pensioner
+perform performer performance
+periodic periodical periodically
+permanent permanently
+permit permission
+persevere perseverance
+persistent persistence
+persuade persuasion
+physical physically
+plan planner
+poach poacher
+poison poisonous
+political politically
+pollute pollution
+possess possession
+precise precision
+predict predictor prediction predictable
+pregnant pregnancy
+preserve preservation
+prevent prevention preventive
+prior priority
+privatize privatization
+process processor +procession
+product production productive productivity
+profession professional professionally
+profit profitable profitability
+program programmer
+prohibit prohibition
+promote promotion promotional
+prompt promptly
+propel propeller
+proportion proportional
+prosecute prosecutor prosecution
+prospect prospective
+prosper prosperity prosperous
+protest protester
+publish publisher
+punish punishment
+purchase purchaser
+pure purely purity
+purse purser
+qualify qualification
+quote quotation
+radiate radiator radiation
+random randomly
+react reactor reaction
+rebel rebellion
+reception receptionist
+recommend recommendation
+recover recovery
+recreation recreational
+recruit recruiter recruitment
+redundant redundancy
+refer referral +referee
+reflect reflection reflective
+reform reformer reformist
+refresh refreshment
+refund refundable
+regulate regulator regulation regulatory
+rehearse rehearsal
+reimburse reimbursement
+reinforce reinforcement
+reinvest reinvestment
+relate +relative
+relax relaxation
+relevant relevance
+reliable reliability
+relocate relocation
+reluctant reluctance
+remark remarkable
+remind reminder
+remove removal
+renew renewal renewable
+renovate renovation
+renown renowned
+rent rental renter
+repay repayment
+replace replacement
+represent representation
+research researcher
+resemble resemblance
+reserve +reservation
+resident residence residential
+resign resignation
+resist resistant resistance
+resolute +resolution
+restate restatement
+restore restoration
+restrict restriction restrictive
+retail retailer
+reverse reversal
+revise revision
+revive revival
+revolution revolutionize
+rhythm rhythmic
+risk risky
+rob robber robbery
+rotate rotation
+rough roughly
+routine routinely
+rust rusty
+scarce scarcely
+scholar scholarship
+secure security
+seek seeker
+segment segmentation
+sensitive sensitivity
+sentiment sentimental
+serene serenity
+severe severely
+sex sexy
+shame shameful
+shave shaver
+sightseeing sightsee
+significant significance
+simulate simulation
+simultaneous simultaneously
+sincere sincerely sincerity
+skeptic skeptical
+smooth smoothly
+sneak sneaky +sneaker
+sole solely
+sophisticated sophisticate
+sorrow sorrowful
+specialize specialization
+specify specification +specific
+speculate speculator speculation speculative
+sponsor sponsorship
+sportsman sportsmanship
+stable stability
+staple stapler
+starve starvation
+statistic statistics statistical statistically
+steady steadily
+steam steamer
+stimulate stimulation
+stock +stocking
+structure structural
+submit submission
+subscribe subscriber
+substantial substantially
+substitute substitution
+sufficient sufficiently
+suggest suggestion
+superior superiority
+supervise supervisor supervision supervisory
+suspense +suspension
+sustain sustainable sustainability
+sweat sweater
+swift swiftly
+tactic tactical
+tax taxable taxation
+technical technically
+temporary temporarily
+tempt temptation
+tense tension
+terminate termination
+terror terrorism
+text +texture
+thirst thirsty
+thorough thoroughly
+thrift thrifty
+thrill thriller
+tolerant tolerance
+transform transformation
+transit +transition
+translate translator translation
+transmit transmission
+transparent transparency
+transport transportation
+tribe tribal
+tropic tropical
+underwrite underwriter
+unexpected unexpectedly
+universe universal +university
+urgent urgency urgently
+utilize utilization
+vacant vacancy
+vacate +vacation
+valid validity
+variable variability
+vary various
+vend vendor
+verb verbal
+verse +version
+vibrate vibration
+victim victimize
+vigor vigorous
+violate violation
+violent violence
+violin violinist
+virtue +virtual
+visual visualize
+vital vitality
+vocation vocational
+volatile volatility
+warrant warranty
+wealth wealthy
+wholesale wholesaler
+wit witty +witness
+withdraw withdrawal
+zip zipper

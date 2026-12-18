@@ -1,11 +1,22 @@
 import { useEffect, useMemo, useState } from 'react'
-import { listLabel, loadCards, loadReviews, matchesList, setMastered, setSeen, updateReview } from '../reviews.js'
+import { listLabel, loadCards, mergedFamily, loadReviews, matchesList, setMastered, setSeen, updateReview } from '../reviews.js'
 import { isSeen } from '../srs.js'
 import { scheduleSync } from '../sync.js'
 import { speak } from '../speak.js'
 import { loadSettings } from '../settings.js'
+import WordFamily from './WordFamily.jsx'
 
 const PAGE = 50
+
+// 搜尋：單字、中文、例句；字族裡的衍生字也算（搜 accountable 會找到 account 的卡）
+function matchesQuery(w, q) {
+  return (
+    w.word.toLowerCase().includes(q) ||
+    w.zh.includes(q) ||
+    (w.example || '').toLowerCase().includes(q) ||
+    (w.exampleZh || '').includes(q)
+  )
+}
 
 export default function WordList() {
   const [query, setQuery] = useState('')
@@ -18,6 +29,14 @@ export default function WordList() {
   const [showMastered] = useState(() => loadSettings().showMastered)
   // 這次剛標成已熟記的字先留在畫面上，方便馬上取消；下次進來才隱藏
   const [justMastered, setJustMastered] = useState(() => new Set())
+  // 展開字族的卡片
+  const [openFamily, setOpenFamily] = useState(() => new Set())
+  const toggleFamily = (id) =>
+    setOpenFamily((s) => {
+      const n = new Set(s)
+      n.has(id) ? n.delete(id) : n.add(id)
+      return n
+    })
   useEffect(() => {
     const reload = () => {
       setWords(loadCards())
@@ -67,11 +86,7 @@ export default function WordList() {
               : list === 'ai'
                 ? !!w.aiExample
                 : matchesList(w, list))) &&
-        (!q ||
-          w.word.toLowerCase().includes(q) ||
-          w.zh.includes(q) ||
-          (w.example || '').toLowerCase().includes(q) ||
-          (w.exampleZh || '').includes(q)),
+        (!q || [w, ...mergedFamily(w)].some((x) => matchesQuery(x, q))),
     )
   }, [words, reviews, query, list, showMastered, justMastered])
 
@@ -133,15 +148,24 @@ export default function WordList() {
               </button>
             )}
             {w.exampleZh && <span className="example-zh">{w.exampleZh}</span>}
+            <WordFamily word={w} show="forms" />
+            {w.family?.length > 0 && (
+              <>
+                <button className="link family-toggle" onClick={() => toggleFamily(w.id)}>
+                  同字族 {w.family.map((m) => m.word).join('、')} {openFamily.has(w.id) ? '▴' : '▾'}
+                </button>
+                {openFamily.has(w.id) && <WordFamily word={w} show="family" />}
+              </>
+            )}
             {!w.example && reviews[w.id]?.want && (
               <span className="hint">例句準備中（請 Claude 專案產生後，下次同步就會出現）</span>
             )}
             <div className="item-actions">
-              {/* 看過了：已經在複習排程中或已熟記的字不需要 */}
-              {reviews[w.id]?.due ? (
+              {/* 看過了：已熟記的字不顯示；已在單字卡複習評分過（有下次複習日）的字顯示「複習中」 */}
+              {reviews[w.id]?.mastered ? null : reviews[w.id]?.due ? (
                 <span className="seen-note">複習中</span>
               ) : (
-                !reviews[w.id]?.mastered && (
+                (
                   <button
                     className={`seen-btn ${reviews[w.id]?.seen ? 'on' : ''}`}
                     onClick={() => toggleSeen(w)}

@@ -181,13 +181,13 @@ const dict = new Map()
 const ecdict = parseCsv(readFileSync(ecdictPath, 'utf8'))
 const header = ecdict[0]
 const col = (name) => header.indexOf(name)
-const [cWord, cPhon, cTrans, cBnc, cFrq] = ['word', 'phonetic', 'translation', 'bnc', 'frq'].map(col)
+const [cWord, cPhon, cTrans, cBnc, cFrq, cExch] = ['word', 'phonetic', 'translation', 'bnc', 'frq', 'exchange'].map(col)
 for (const r of ecdict) {
   const key = (r[cWord] || '').toLowerCase()
   if (!wanted.has(key) && !extra.has(key) && !ceecKeys.has(key)) continue
   // 同一字有大小寫不同的多筆時，優先用小寫那筆
   if (dict.has(key) && r[cWord] !== key) continue
-  dict.set(key, { phonetic: r[cPhon], translation: r[cTrans] || '', freq: Number(r[cBnc]) || Number(r[cFrq]) || 1e9 })
+  dict.set(key, { phonetic: r[cPhon], translation: r[cTrans] || '', freq: Number(r[cBnc]) || Number(r[cFrq]) || 1e9, exchange: r[cExch] || '' })
 }
 
 // 大考：已在題庫（TSL/BSL）的字標上 ceec 級別；其餘當新字（list: 'CEEC'），同一字出現在多個級別時取最低級
@@ -218,6 +218,43 @@ bslNew
   .sort((a, b) => (dict.get(a.word.toLowerCase())?.freq ?? 1e9) - (dict.get(b.word.toLowerCase())?.freq ?? 1e9))
   .forEach((w, i) => (w.rank = i + 1))
 
+// ---- 不規則變化（過去式、複數、比較級…）：ECDICT exchange 欄位，只保留不照規則變的 ----
+// exchange 格式：p:過去式/d:過去分詞/i:現在分詞/3:第三人稱單數/s:複數/r:比較級/t:最高級
+const FORM_LABEL = { p: '過去式', d: '過去分詞', s: '複數', r: '比較級', t: '最高級' }
+function regularForms(w, type) {
+  const stem = w.replace(/e$/, '')
+  const yStem = /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'i' : null
+  // 重複字尾子音（stop → stopped、equip → equipped、dial → dialled）、c 加 k（panic → panicked）
+  const dbl = /[aeiou][bdgklmnprt]$/.test(w) ? w + w.slice(-1) : /c$/.test(w) ? w + 'k' : null
+  const suf = { p: ['ed'], d: ['ed'], s: ['s', 'es'], r: ['er'], t: ['est'] }[type]
+  const out = new Set()
+  for (const x of suf) {
+    out.add(w + x)
+    out.add(stem + x)
+    out.add(w + x.replace(/^e/, ''))
+    if (yStem) out.add(yStem + x.replace(/^(?=[^e])/, 'e'))
+    if (dbl) out.add(dbl + x)
+  }
+  return out
+}
+function irregularForms(word, exchange) {
+  if (!exchange || /[^a-z-]/.test(word)) return ''
+  const parts = []
+  const order = Object.keys(FORM_LABEL)
+  const kvs = exchange.split('/').sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]))
+  for (const kv of kvs) {
+    const [type, value] = kv.split(':')
+    if (!FORM_LABEL[type] || !value || /[^a-z-]/i.test(value)) continue
+    const v = value.toLowerCase()
+    if (v === word || regularForms(word, type).has(v)) continue
+    const label = FORM_LABEL[type]
+    const same = parts.find((p) => p.value === v)
+    if (same) same.label += '/' + label
+    else parts.push({ label, value: v })
+  }
+  return parts.map((p) => `${p.label} ${p.value}`).join('；')
+}
+
 // ---- 輸出 ----
 const out = []
 const missing = []
@@ -226,11 +263,13 @@ for (const [key, w] of wanted) {
   const d = dict.get(key) || dict.get(stripAccents(key)) || dict.get(key.replace(/-/g, ''))
   const { pos, zh } = OVERRIDES[key] || (d ? cleanTranslation(d.translation) : { pos: '', zh: '' })
   if (!zh) missing.push(w.word)
+  const forms = irregularForms(key, d?.exchange)
   out.push({
     word: w.word,
     pos,
     zh,
     ...(d?.phonetic ? { ipa: d.phonetic } : {}),
+    ...(forms ? { forms } : {}),
     list: w.list,
     rank: w.rank,
     ...(w.list === 'TSL' && bslSet.has(key) ? { bsl: true } : {}),
@@ -238,6 +277,39 @@ for (const [key, w] of wanted) {
   })
 }
 
-writeFileSync(path('src/data/words.json'), JSON.stringify(out) + '\n')
+// ---- 字族：同一字族（名詞、形容詞、副詞等衍生字）合併成一張卡 ----
+// data-src/word-families.txt 每行一個字族，第一個字是主卡，其餘併進主卡的 family
+// 字前面加 + 的是意思差很多、保留自己字卡的字（accounting、generation…）：
+//   它和主卡都會在「同字族」列出整個字族，標 own: true 表示有自己的字卡
+// 清單先用字尾規則找出候選，再人工刪掉拼字像但意思無關的（rot/rotate、sweat/sweater…）
+const byWord = new Map(out.map((w) => [w.word.toLowerCase(), w]))
+const absorbed = new Set()
+let familyCount = 0
+let ownCount = 0
+const entry = ({ rank, family, ...m }, own) => ({ ...m, ...(own ? { own: true } : {}) })
+for (const line of readFileSync(path('data-src/word-families.txt'), 'utf8').split(/\r?\n/)) {
+  const tokens = line.trim().toLowerCase().split(/\s+/).filter(Boolean)
+  if (tokens.length < 2) continue
+  const h = byWord.get(tokens[0])
+  if (!h) continue
+  const members = tokens
+    .slice(1)
+    .map((t) => ({ w: byWord.get(t.replace(/^\+/, '')), own: t.startsWith('+') }))
+    .filter(({ w }) => w && w !== h && !absorbed.has(w.word.toLowerCase()))
+  if (!members.length) continue
+  for (const m of members) if (!m.own) absorbed.add(m.w.word.toLowerCase())
+  const cards = [h, ...members.filter((m) => m.own).map((m) => m.w)]
+  const all = [{ w: h, own: true }, ...members]
+  for (const c of cards) {
+    // 主卡：併入的字在前、獨立字卡在後；獨立字卡：其他所有字族成員
+    c.family = all.filter((m) => m.w !== c && !(c === h && m.w === h)).map((m) => entry(m.w, m.own))
+  }
+  familyCount++
+  ownCount += cards.length - 1
+}
+const final = out.filter((w) => !absorbed.has(w.word.toLowerCase()))
+
+writeFileSync(path('src/data/words.json'), JSON.stringify(final) + '\n')
 console.log(`完成：TSL ${tsl.length}、BSL ${bslWords.length}（新字 ${bslNew.length}）、大考新字 ${ceecNew.length}，合併後 ${out.length} 字`)
+console.log(`字族 ${familyCount} 組，併入主卡 ${absorbed.size} 字，保留獨立字卡 ${ownCount} 字，題庫共 ${final.length} 張卡`)
 console.log(`缺少中文釋義 ${missing.length} 字：${missing.slice(0, 30).join(', ')}${missing.length > 30 ? '…' : ''}`)
