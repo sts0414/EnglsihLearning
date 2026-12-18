@@ -9,7 +9,7 @@ export function normalizeWord(s) {
 // 字族裡的衍生字也算（例如 accountable 併在 account 的字卡），headWord 是主卡的字
 const builtInIndex = new Map(
   allWords.flatMap((w) => [
-    ...(w.family || []).map((m) => [normalizeWord(m.word), { ...m, headWord: w.word }]),
+    ...(w.family || []).filter((m) => !m.own).map((m) => [normalizeWord(m.word), { ...m, headWord: w.word }]),
     [normalizeWord(w.word), w],
   ]),
 )

@@ -51,7 +51,7 @@ export function clearAnsweredWants() {
   const hasExample = new Set(
     loadCards().flatMap((w) => [
       ...(w.example ? [w.id] : []),
-      ...(w.family || []).filter((m) => m.example).map((m) => `w:${m.word.toLowerCase()}`),
+      ...mergedFamily(w).filter((m) => m.example).map((m) => `w:${m.word.toLowerCase()}`),
     ]),
   )
   const now = new Date().toISOString()
@@ -71,7 +71,9 @@ export function isMastered(reviews, id) {
 
 // 所有可複習的卡片：內建單字 id 為 "w:單字"，自訂單字 id 為 "c:uuid"
 // examples.json 的例句也是 Claude 寫的，同樣標「AI」
-// 同字族的衍生字（名詞、形容詞、副詞…）併在主卡的 family 裡，各自不再成卡
+// 同字族的衍生字（名詞、形容詞、副詞…）併在主卡的 family 裡，各自不再成卡；
+// family 裡 own: true 的字意思差很多、有自己的字卡，只是列在一起方便對照
+export const mergedFamily = (w) => (w.family || []).filter((m) => !m.own)
 const withBuiltInExample = (w) => ({ ...w, ...(examples[w.word] && { ...examples[w.word], aiExample: true }) })
 const builtInBase = allWords.map((w) => ({
   ...withBuiltInExample(w),
@@ -104,7 +106,7 @@ export function migrateFamilyReviews() {
     const id = `w:${w.word.toLowerCase()}`
     const head = all[id]
     if (head?.familyMigrated || head?.due || head?.mastered || head?.seen) continue
-    const best = w.family
+    const best = mergedFamily(w)
       .map((m) => all[`w:${m.word.toLowerCase()}`])
       .filter((s) => progressScore(s) > 0)
       .sort((a, b) => progressScore(b) - progressScore(a))[0]
@@ -125,7 +127,7 @@ const isCeec = (w) => w.list === 'CEEC' || !!w.ceec
 export function listLabel(w) {
   if (w.source !== 'builtin') return w.list
   const parts = []
-  for (const x of [w, ...(w.family || [])]) {
+  for (const x of [w, ...mergedFamily(w)]) {
     parts.push(x.list === 'CEEC' ? '自訂' : x.list)
     if (x.bsl) parts.push('BSL')
     if (x.ceec && x.list !== 'CEEC') parts.push('自訂')
@@ -136,7 +138,7 @@ export function listLabel(w) {
 // 是否符合篩選：TSL / BSL（含同時在 TSL 的字）/ 自訂（我的單字本＋大考字表，含已在 TSL、BSL 的字）
 export function matchesList(w, list) {
   // 字族裡任何一個字符合，整張卡就算符合（例如主卡是大考字、衍生字在 TSL）
-  if (w.family?.some((m) => matchesOne({ ...m, source: w.source }, list))) return true
+  if (mergedFamily(w).some((m) => matchesOne({ ...m, source: w.source }, list))) return true
   return matchesOne(w, list)
 }
 function matchesOne(w, list) {

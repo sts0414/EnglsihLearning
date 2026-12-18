@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { listLabel, loadCards, loadReviews, matchesList, setMastered, setSeen, updateReview } from '../reviews.js'
+import { listLabel, loadCards, mergedFamily, loadReviews, matchesList, setMastered, setSeen, updateReview } from '../reviews.js'
 import { isSeen } from '../srs.js'
 import { scheduleSync } from '../sync.js'
 import { speak } from '../speak.js'
@@ -86,7 +86,7 @@ export default function WordList() {
               : list === 'ai'
                 ? !!w.aiExample
                 : matchesList(w, list))) &&
-        (!q || [w, ...(w.family || [])].some((x) => matchesQuery(x, q))),
+        (!q || [w, ...mergedFamily(w)].some((x) => matchesQuery(x, q))),
     )
   }, [words, reviews, query, list, showMastered, justMastered])
 

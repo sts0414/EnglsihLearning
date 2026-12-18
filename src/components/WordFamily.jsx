@@ -23,6 +23,7 @@ export default function WordFamily({ word, stop = false, show = 'all' }) {
                   {m.word} <span className="spk">🔊</span>
                 </button>
                 <span className="family-zh">{m.zh}</span>
+                {m.own && <span className="own-note">有自己的字卡，意思不同</span>}
                 {m.forms && <span className="forms">變化：{m.forms}</span>}
                 {m.example && (
                   <button className="example example-btn" onClick={tap(m.example)}>

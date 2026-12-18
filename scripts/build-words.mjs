@@ -279,26 +279,37 @@ for (const [key, w] of wanted) {
 
 // ---- 字族：同一字族（名詞、形容詞、副詞等衍生字）合併成一張卡 ----
 // data-src/word-families.txt 每行一個字族，第一個字是主卡，其餘併進主卡的 family
+// 字前面加 + 的是意思差很多、保留自己字卡的字（accounting、generation…）：
+//   它和主卡都會在「同字族」列出整個字族，標 own: true 表示有自己的字卡
 // 清單先用字尾規則找出候選，再人工刪掉拼字像但意思無關的（rot/rotate、sweat/sweater…）
 const byWord = new Map(out.map((w) => [w.word.toLowerCase(), w]))
 const absorbed = new Set()
 let familyCount = 0
+let ownCount = 0
+const entry = ({ rank, family, ...m }, own) => ({ ...m, ...(own ? { own: true } : {}) })
 for (const line of readFileSync(path('data-src/word-families.txt'), 'utf8').split(/\r?\n/)) {
-  const [head, ...members] = line.trim().toLowerCase().split(/\s+/).filter(Boolean)
-  const h = byWord.get(head)
-  if (!h || !members.length) continue
-  const family = members
-    .map((m) => byWord.get(m))
-    .filter((m) => m && !absorbed.has(m.word.toLowerCase()) && m !== h)
-    .map(({ rank, ...m }) => m)
-  if (!family.length) continue
-  for (const m of family) absorbed.add(m.word.toLowerCase())
-  h.family = family
+  const tokens = line.trim().toLowerCase().split(/\s+/).filter(Boolean)
+  if (tokens.length < 2) continue
+  const h = byWord.get(tokens[0])
+  if (!h) continue
+  const members = tokens
+    .slice(1)
+    .map((t) => ({ w: byWord.get(t.replace(/^\+/, '')), own: t.startsWith('+') }))
+    .filter(({ w }) => w && w !== h && !absorbed.has(w.word.toLowerCase()))
+  if (!members.length) continue
+  for (const m of members) if (!m.own) absorbed.add(m.w.word.toLowerCase())
+  const cards = [h, ...members.filter((m) => m.own).map((m) => m.w)]
+  const all = [{ w: h, own: true }, ...members]
+  for (const c of cards) {
+    // 主卡：併入的字在前、獨立字卡在後；獨立字卡：其他所有字族成員
+    c.family = all.filter((m) => m.w !== c && !(c === h && m.w === h)).map((m) => entry(m.w, m.own))
+  }
   familyCount++
+  ownCount += cards.length - 1
 }
 const final = out.filter((w) => !absorbed.has(w.word.toLowerCase()))
 
 writeFileSync(path('src/data/words.json'), JSON.stringify(final) + '\n')
 console.log(`完成：TSL ${tsl.length}、BSL ${bslWords.length}（新字 ${bslNew.length}）、大考新字 ${ceecNew.length}，合併後 ${out.length} 字`)
-console.log(`字族 ${familyCount} 組，併入主卡 ${absorbed.size} 字，題庫共 ${final.length} 張卡`)
+console.log(`字族 ${familyCount} 組，併入主卡 ${absorbed.size} 字，保留獨立字卡 ${ownCount} 字，題庫共 ${final.length} 張卡`)
 console.log(`缺少中文釋義 ${missing.length} 字：${missing.slice(0, 30).join(', ')}${missing.length > 30 ? '…' : ''}`)

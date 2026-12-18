@@ -7,7 +7,7 @@ accident accidental
 accommodate accommodation
 accomplish accomplishment
 accord accordance
-account accountable accountability
+account accountable accountability +accounting +accountant
 accrue accrual
 accumulate accumulation
 accurate accurately
@@ -23,11 +23,12 @@ adolescent adolescence
 adopt adoption
 advertise advertiser
 advise advisor advisory advisable
+affect +affection
 afford affordable
 agriculture agricultural
 alcohol alcoholic
 allocate allocation
-alternative alternatively
+alternative alternatively +alternate
 amortize amortization
 analytic analytical
 announce announcer
@@ -48,7 +49,7 @@ atom atomic
 attendant attendance
 attract attraction attractive
 audit auditor
-authority authorize authorization
+authority authorize authorization +author
 available availability
 averse aversion
 bake baker bakery
@@ -82,7 +83,7 @@ column columnist
 combine combination
 command commander
 commission commissioner
-commit commitment
+commit commitment +committee
 communicate communication communicative
 commute commuter
 companion companionship
@@ -92,20 +93,23 @@ competitive competitiveness
 complex complexity
 comply complicate complication
 compose composer
+composite +composition
 compute computation
 concentrate concentration
 concept conception
+concern +concerning
 conclude conclusion
 condition conditional conditioner
 conduct conductor
 confess confession
-confident confidence
+confident confidence +confidential
 confront confrontation
 confuse confusion
 congratulate congratulation
 connect connection
 consequent consequence
-conserve conservation conservative
+conserve conservation +conservative
+considerate +consideration
 consistent consistency consistently
 console consolation
 consolidate consolidation
@@ -120,7 +124,7 @@ continent continental
 contingent contingency
 continual continually
 continuous continuously
-contract contractor
+contract contractor +contraction
 contradict contradiction
 contribute contributor contribution
 convenient convenience conveniently
@@ -140,8 +144,10 @@ creative creativity
 credible credibility
 credit creditor
 critic critical criticism criticize
+crook +crooked
 cruise cruiser
 crunch crunchy
+current +currency
 dealer dealership
 declare declaration
 decorate decoration
@@ -149,6 +155,7 @@ dedicate dedication
 deduct deduction
 defect defective
 defense defensive defensible
+definite +definition
 delegate delegation
 deliberate deliberately
 delight delightful
@@ -170,6 +177,7 @@ dictate dictation
 dictator dictatorship
 differentiate differentiation
 digest digestion
+digit +digital
 diligent diligence
 dine diner
 diplomat diplomatic
@@ -183,11 +191,12 @@ dispense dispensable
 dispose disposal disposable
 disrupt disruption
 distinct distinction distinctive
+distinguish +distinguished
 distort distortion
 distract distractor distraction
 distribute distributor distribution
 disturb disturbance
-diverse diversity
+diverse diversity +diversion
 diversify diversification
 document documentation
 dominant dominance
@@ -195,11 +204,12 @@ donate donation
 dread dreadful
 dust dusty
 dwell dwelling
-economic economics economical economically
+economic economics +economical economically
 edit editor edition editorial
 efficient efficiency efficiently
 elastic elasticity
 electron electronic electronics
+elevate +elevator
 eloquent eloquence
 emigrate emigration
 employ employee employer
@@ -209,7 +219,7 @@ endorse endorsement
 endure endurance
 enforce enforceable enforcement
 engage engagement
-engineer engineering
+engineer engineering +engine
 enhance enhancement
 enlarge enlargement
 enroll enrollment
@@ -219,6 +229,7 @@ environmental environmentally
 envy envious
 equate equation
 erupt eruption
+escalate +escalator
 essential essentially
 estimate estimation
 ethic ethics ethical
@@ -229,9 +240,10 @@ exception exceptional
 excess excessive
 exclude exclusion
 exclusive exclusively
-execute execution
+execute execution +executive
 exempt exemption
 exhibit exhibition
+expedite +expedition
 experiment experimental
 expire expiration
 explicit explicitly
@@ -244,11 +256,13 @@ faith faithful
 familiar familiarity familiarize
 fascinate fascination
 fashion fashionable
+fate +fatal
 fertile fertility
 financial financially
 flexible flexibility
 fluctuate fluctuation
 fluent fluency
+fold +folder
 forecast forecaster
 formulate formulation
 fortunate fortunately
@@ -259,7 +273,7 @@ frequent frequency
 frustrate frustration
 fury furious
 generalize generalization
-generate generator
+generate generator +generation
 genetic genetics
 genuine genuinely
 geographic geographical
@@ -291,6 +305,7 @@ immigrate immigration
 impair impairment
 imply implication
 import importer
+impose +imposing
 impress impression impressive
 incident incidental
 indifferent indifference
@@ -323,6 +338,7 @@ interpret interpreter interpretation
 interrupt interruption
 intrude intruder
 invade invasion
+inventor +inventory
 investigate investigator investigation
 irritate irritation
 isolate isolation
@@ -335,11 +351,12 @@ leisure leisurely
 liberal liberalize liberalization
 liberate liberation
 liquidate liquidation
+literate +literature
 logic logical
 luxury luxurious
 macroeconomic macroeconomics
 magnet magnetic
-major majority
+major +majority
 manage manager manageable managerial
 manipulate manipulation
 manufacture manufacturer
@@ -356,14 +373,15 @@ mess messy
 might mighty
 migrate migration
 mill miller
-minor minority
+miner +mineral
+minor +minority
 misery miserable
 mobile mobility
 modernize modernization
 modest modesty
 modify modification
 moist moisture
-moral morality
+moral morality +morale
 motive motivate motivation
 mourn mournful
 mow mower
@@ -375,18 +393,21 @@ navigate navigation
 negotiate negotiator negotiation
 newscast newscaster
 nominate nomination
+norm +normal
 obedient obedience
 oblige obligate obligation
 observe observer observation
 occasion occasional
 occupant occupancy
+odd +odds
 offense offensive
 operation operational
 opposite opposition
 oppress oppression
 opt option optional
 optimize optimization
-orient oriental
+organ +organic +organism
+orient oriental +orientation
 origin original originality
 outdoor outdoors
 outrage outrageous
@@ -418,7 +439,7 @@ preserve preservation
 prevent prevention preventive
 prior priority
 privatize privatization
-process processor
+process processor +procession
 product production productive productivity
 profession professional professionally
 profit profitable profitability
@@ -449,7 +470,7 @@ recover recovery
 recreation recreational
 recruit recruiter recruitment
 redundant redundancy
-refer referral
+refer referral +referee
 reflect reflection reflective
 reform reformer reformist
 refresh refreshment
@@ -459,7 +480,7 @@ rehearse rehearsal
 reimburse reimbursement
 reinforce reinforcement
 reinvest reinvestment
-relate relative
+relate +relative
 relax relaxation
 relevant relevance
 reliable reliability
@@ -477,10 +498,11 @@ replace replacement
 represent representation
 research researcher
 resemble resemblance
-reserve reservation
+reserve +reservation
 resident residence residential
 resign resignation
 resist resistant resistance
+resolute +resolution
 restate restatement
 restore restoration
 restrict restriction restrictive
@@ -515,12 +537,12 @@ simultaneous simultaneously
 sincere sincerely sincerity
 skeptic skeptical
 smooth smoothly
-sneak sneaky
+sneak sneaky +sneaker
 sole solely
 sophisticated sophisticate
 sorrow sorrowful
 specialize specialization
-specify specification
+specify specification +specific
 speculate speculator speculation speculative
 sponsor sponsorship
 sportsman sportsmanship
@@ -531,6 +553,7 @@ statistic statistics statistical statistically
 steady steadily
 steam steamer
 stimulate stimulation
+stock +stocking
 structure structural
 submit submission
 subscribe subscriber
@@ -540,6 +563,7 @@ sufficient sufficiently
 suggest suggestion
 superior superiority
 supervise supervisor supervision supervisory
+suspense +suspension
 sustain sustainable sustainability
 sweat sweater
 swift swiftly
@@ -551,12 +575,14 @@ tempt temptation
 tense tension
 terminate termination
 terror terrorism
+text +texture
 thirst thirsty
 thorough thoroughly
 thrift thrifty
 thrill thriller
 tolerant tolerance
 transform transformation
+transit +transition
 translate translator translation
 transmit transmission
 transparent transparency
@@ -565,21 +591,24 @@ tribe tribal
 tropic tropical
 underwrite underwriter
 unexpected unexpectedly
-universe universal
+universe universal +university
 urgent urgency urgently
 utilize utilization
 vacant vacancy
+vacate +vacation
 valid validity
 variable variability
 vary various
 vend vendor
 verb verbal
+verse +version
 vibrate vibration
 victim victimize
 vigor vigorous
 violate violation
 violent violence
 violin violinist
+virtue +virtual
 visual visualize
 vital vitality
 vocation vocational
@@ -587,6 +616,6 @@ volatile volatility
 warrant warranty
 wealth wealthy
 wholesale wholesaler
-wit witty
+wit witty +witness
 withdraw withdrawal
 zip zipper
