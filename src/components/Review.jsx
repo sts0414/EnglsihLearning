@@ -4,6 +4,7 @@ import { loadCards, loadReviews, saveReview, setMastered } from '../reviews.js'
 import { scheduleSync } from '../sync.js'
 
 import { speak } from '../speak.js'
+import WordFamily from './WordFamily.jsx'
 import { load, save } from '../storage.js'
 
 const LIMIT_OPTIONS = [5, 10, 20, 30, 50]
@@ -179,7 +180,7 @@ export default function Review() {
               </div>
             )}
             {card.exampleZh && <div className="example-zh">{card.exampleZh}</div>}
-
+            <WordFamily word={card} stop />
           </div>
         ) : (
           <div className="hint fc-tap">點卡片看答案</div>

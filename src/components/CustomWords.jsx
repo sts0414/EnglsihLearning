@@ -185,7 +185,8 @@ function findDuplicate(input, words, editingId, editingWord) {
   if (editingWord && normalizeWord(editingWord.word) === key) return ''
   const built = findBuiltInWord(key)
   if (built) {
-    return `「${built.word}」已經在內建字庫（${listLabel({ ...built, source: 'builtin' })}）裡：${built.zh}。可以到單字列表搜尋它。`
+    const where = built.headWord ? `，併在「${built.headWord}」的字卡裡` : ''
+    return `「${built.word}」已經在內建字庫（${listLabel({ ...built, source: 'builtin' })}）裡${where}：${built.zh}。可以到單字列表搜尋它。`
   }
   return ''
 }

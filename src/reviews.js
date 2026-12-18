@@ -47,7 +47,13 @@ export function clearAnsweredWants() {
   const all = loadReviews()
   const wanted = Object.values(all).filter((r) => r.want)
   if (!wanted.length) return false
-  const hasExample = new Set(loadCards().filter((w) => w.example).map((w) => w.id))
+  // 字族裡的衍生字有例句時也算（它們已併進主卡，例句顯示在字族區塊）
+  const hasExample = new Set(
+    loadCards().flatMap((w) => [
+      ...(w.example ? [w.id] : []),
+      ...(w.family || []).filter((m) => m.example).map((m) => `w:${m.word.toLowerCase()}`),
+    ]),
+  )
   const now = new Date().toISOString()
   let changed = false
   for (const r of wanted) {
@@ -65,34 +71,75 @@ export function isMastered(reviews, id) {
 
 // 所有可複習的卡片：內建單字 id 為 "w:單字"，自訂單字 id 為 "c:uuid"
 // examples.json 的例句也是 Claude 寫的，同樣標「AI」
+// 同字族的衍生字（名詞、形容詞、副詞…）併在主卡的 family 裡，各自不再成卡
+const withBuiltInExample = (w) => ({ ...w, ...(examples[w.word] && { ...examples[w.word], aiExample: true }) })
 const builtInBase = allWords.map((w) => ({
-  ...w,
-  ...(examples[w.word] && { ...examples[w.word], aiExample: true }),
+  ...withBuiltInExample(w),
+  ...(w.family && { family: w.family.map(withBuiltInExample) }),
   id: `w:${w.word.toLowerCase()}`,
   source: 'builtin',
 }))
 
 // 「想了解」由 Claude 產生的例句（同步時從雲端 word_examples 下載），補在沒有例句的字上
 function withAiExample(w, ai) {
+  const family = w.family?.map((m) => withAiExample(m, ai))
+  if (family) w = { ...w, family }
   if (w.example) return w
   const e = ai[w.word.toLowerCase()]
   return e ? { ...w, example: e.example, exampleZh: e.exampleZh, aiExample: true } : w
+}
+
+// 字族合併前，衍生字各自有卡片（w:accountable…）。主卡還沒有進度時，接手字族裡進度最多的那張；
+// 舊紀錄不刪除（雲端也保留），之後要拆回來也找得到。回傳是否有改動
+function progressScore(s) {
+  if (!s) return -1
+  return (s.reps || 0) * 10 + (s.due ? 5 : 0) + (s.mastered ? 3 : 0) + (s.seen ? 1 : 0)
+}
+export function migrateFamilyReviews() {
+  const all = loadReviews()
+  const now = new Date().toISOString()
+  let changed = false
+  for (const w of allWords) {
+    if (!w.family) continue
+    const id = `w:${w.word.toLowerCase()}`
+    const head = all[id]
+    if (head?.familyMigrated || head?.due || head?.mastered || head?.seen) continue
+    const best = w.family
+      .map((m) => all[`w:${m.word.toLowerCase()}`])
+      .filter((s) => progressScore(s) > 0)
+      .sort((a, b) => progressScore(b) - progressScore(a))[0]
+    if (!best) continue
+    const { id: fromId, want, ...rest } = best
+    all[id] = { ...head, ...rest, id, familyMigrated: fromId, updatedAt: now }
+    changed = true
+  }
+  if (changed) saveReviews(all)
+  return changed
 }
 
 // 大考字表的字在網站上視同「自訂」（我的單字本），不分級別
 const isCeec = (w) => w.list === 'CEEC' || !!w.ceec
 
 // 單字的來源標籤，例如「TSL・BSL・自訂」
+// 有字族時合併整個字族的來源（例如主卡是大考字、衍生字在 TSL → 「自訂・TSL・BSL」）
 export function listLabel(w) {
   if (w.source !== 'builtin') return w.list
-  const parts = [w.list === 'CEEC' ? '自訂' : w.list]
-  if (w.bsl) parts.push('BSL')
-  if (w.ceec && w.list !== 'CEEC') parts.push('自訂')
-  return parts.join('・')
+  const parts = []
+  for (const x of [w, ...(w.family || [])]) {
+    parts.push(x.list === 'CEEC' ? '自訂' : x.list)
+    if (x.bsl) parts.push('BSL')
+    if (x.ceec && x.list !== 'CEEC') parts.push('自訂')
+  }
+  return [...new Set(parts)].join('・')
 }
 
 // 是否符合篩選：TSL / BSL（含同時在 TSL 的字）/ 自訂（我的單字本＋大考字表，含已在 TSL、BSL 的字）
 export function matchesList(w, list) {
+  // 字族裡任何一個字符合，整張卡就算符合（例如主卡是大考字、衍生字在 TSL）
+  if (w.family?.some((m) => matchesOne({ ...m, source: w.source }, list))) return true
+  return matchesOne(w, list)
+}
+function matchesOne(w, list) {
   if (list === 'BSL') return w.list === 'BSL' || !!w.bsl
   if (list === '自訂') return w.list === '自訂' || isCeec(w)
   return w.list === list
@@ -105,7 +152,7 @@ export function loadCards(source = 'all') {
     withAiExample({ ...w, id: `c:${w.id}`, source: 'custom', list: '自訂' }, ai),
   )
   const builtIn = builtInBase.map((w) => withAiExample(w, ai))
-  if (source === 'custom') return [...custom, ...builtIn.filter(isCeec)]
+  if (source === 'custom') return [...custom, ...builtIn.filter((w) => matchesList(w, '自訂'))]
   const tsl = builtIn.filter((w) => w.list === 'TSL')
   const bslOnly = builtIn.filter((w) => w.list === 'BSL')
   if (source !== 'all') return builtIn.filter((w) => matchesList(w, source))
