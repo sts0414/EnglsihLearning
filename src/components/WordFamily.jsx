@@ -1,14 +1,11 @@
 import { speak } from '../speak.js'
 
 // 字卡背面與單字列表共用：不規則變化（過去式、複數…）與同字族的衍生字
-// stop：在字卡上點字族不要觸發翻牌；show：'all'（字卡背面）、'forms'、'family'（單字列表分開顯示）
-export default function WordFamily({ word, stop = false, show = 'all' }) {
+// show：'all'（字卡背面）、'forms'、'family'（單字列表分開顯示）
+export default function WordFamily({ word, show = 'all' }) {
   const forms = show !== 'family' && word.forms
   const family = show !== 'forms' && word.family?.length > 0
-  const tap = (text) => (e) => {
-    if (stop) e.stopPropagation()
-    speak(text)
-  }
+  const tap = (text) => () => speak(text)
   if (!forms && !family) return null
   return (
     <div className="family">

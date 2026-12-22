@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { GRADES, buildQueue, newState, previewLabel, schedule } from '../srs.js'
 import { loadCards, loadReviews, saveReview, setMastered } from '../reviews.js'
+import { TYPING_REPS, buildQuestion } from '../quiz.js'
 import { scheduleSync } from '../sync.js'
-
 import { speak } from '../speak.js'
+import Question from './Question.jsx'
 import WordFamily from './WordFamily.jsx'
 import { load, save } from '../storage.js'
 
@@ -22,7 +23,8 @@ export default function Review() {
   }
   const [version, setVersion] = useState(0) // 同步完成後重算佇列
   const [queue, setQueue] = useState(null) // null = 還沒開始
-  const [flipped, setFlipped] = useState(false)
+  const [question, setQuestion] = useState(null) // 目前這張卡的題目
+  const [result, setResult] = useState(null) // null = 還沒作答；作答後才顯示完整卡片與評分按鈕
   const [done, setDone] = useState(0)
   const [requeued, setRequeued] = useState(() => new Set()) // 這一輪已經重排過一次的卡
 
@@ -38,20 +40,33 @@ export default function Review() {
     [source, newLimit, version, queue],
   )
 
+  // 換到下一張卡並出題（熟悉度看最新的評分，所以重排的卡會重新出題）
+  function show(nextQueue) {
+    const next = nextQueue[0]
+    const states = loadReviews()
+    const q = next ? buildQuestion(next, states[next.id], loadCards(), states) : null
+    setQueue(nextQueue)
+    setQuestion(q)
+    setResult(null)
+    window.scrollTo(0, 0)
+    // 題目就是英文單字時念一次；其他題型等作答後再念，才不會洩漏答案
+    if (q?.dir === 'en2zh') speak(next.word)
+  }
+
   function start() {
-    setQueue([...summary.due, ...summary.fresh])
-    setFlipped(false)
     setDone(0)
     setRequeued(new Set())
+    show([...summary.due, ...summary.fresh])
   }
 
   const card = queue?.[0]
   const state = card ? loadReviews()[card.id] || newState(card.id) : null
 
-  // 換卡時自動念一次
-  useEffect(() => {
-    if (card) speak(card.word)
-  }, [card])
+  function answer(r) {
+    setResult(r)
+    window.scrollTo(0, 0)
+    if (question.dir !== 'en2zh') speak(card.word)
+  }
 
   function grade(g) {
     const next = schedule(state, g)
@@ -62,18 +77,16 @@ export default function Review() {
     // 10 分鐘後到期時會再出現在下一輪（避免一直按忘記永遠結束不了）
     const again = g === 'again' && !requeued.has(card.id)
     if (again) setRequeued((s) => new Set(s).add(card.id))
-    setQueue(again ? [...rest, card] : rest)
-    setFlipped(false)
-    if (!again) setDone((d) => d + 1)
+    else setDone((d) => d + 1)
+    show(again ? [...rest, card] : rest)
   }
 
   // 已熟記：這張卡以後不再出現（可在單字列表取消）
   function markMastered() {
     setMastered(card.id, true)
     scheduleSync()
-    setQueue(queue.slice(1).filter((c) => c.id !== card.id))
-    setFlipped(false)
     setDone((d) => d + 1)
+    show(queue.slice(1).filter((c) => c.id !== card.id))
   }
 
   // ---- 開始畫面 ----
@@ -112,6 +125,9 @@ export default function Review() {
             新單字只會從單字列表點了「看過了」的字抽（自己輸入的單字也一樣）。目前有 {summary.seenWaiting} 個看過了、等待複習。
             {summary.seenWaiting === 0 && ' 先到「單字列表」把看過的字點「看過了」吧。'}
           </p>
+          <p className="hint">
+            新單字和剛忘記的字出選擇題；連續按過 {TYPING_REPS} 次「困難」或「簡單」後改出填空題。答完都由你自己評估熟不熟。
+          </p>
           <div className="form-actions">
             <button className="primary" onClick={start} disabled={total === 0}>
               {total ? `開始複習（${total} 張）` : '今天沒有要複習的卡片'}
@@ -146,67 +162,39 @@ export default function Review() {
         <span className="hint">剩 {queue.length} 張</span>
       </div>
 
-      <div
-        className={`flashcard card ${flipped ? 'flipped' : ''}`}
-        onClick={() => setFlipped(true)}
-        role="button"
-        tabIndex={0}
-      >
-        {!state.due && <span className="badge-new">新</span>}
-        <div className="fc-word">{card.word}</div>
-        {card.pos && <div className="pos">{card.pos}</div>}
-        <button
-          className="speak"
-          onClick={(e) => {
-            e.stopPropagation()
-            speak(card.word)
-          }}
-          aria-label="發音"
-        >
-          🔊
-        </button>
-        {flipped ? (
-          <div className="fc-back">
+      <Question key={`${card.id}-${done}-${requeued.size}`} card={card} question={question} result={result} isNew={!state.due} onAnswer={answer} />
+
+      {result && (
+        <>
+          <div className="card answer-card">
+            <div className="answer-head">
+              <span className="fc-word">{card.word}</span>
+              {card.pos && <span className="pos">{card.pos}</span>}
+              <button className="speak" onClick={() => speak(card.word)} aria-label="發音">🔊</button>
+            </div>
             <div className="fc-zh">{card.zh}</div>
             {card.example && (
-              <div
-                className="example"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  speak(card.example)
-                }}
-              >
+              <button className="example example-btn" onClick={() => speak(card.example)}>
                 {card.example} 🔊
-              </div>
+              </button>
             )}
             {card.exampleZh && <div className="example-zh">{card.exampleZh}</div>}
-            <WordFamily word={card} stop />
+            <WordFamily word={card} />
           </div>
-        ) : (
-          <div className="hint fc-tap">點卡片看答案</div>
-        )}
-      </div>
-
-      {flipped ? (
-        <div className="grades">
-          {GRADES.map((g) => (
-            <button key={g.key} className={`grade ${g.key}`} onClick={() => grade(g.key)}>
-              <span>{g.label}</span>
-              <small>{previewLabel(state, g.key)}</small>
+          <div className="grades">
+            {GRADES.map((g) => (
+              <button key={g.key} className={`grade ${g.key}`} onClick={() => grade(g.key)}>
+                <span>{g.label}</span>
+                <small>{previewLabel(state, g.key)}</small>
+              </button>
+            ))}
+            {/* 已熟記：這張卡以後不再出現（可在單字列表取消） */}
+            <button className="grade mastered" onClick={markMastered}>
+              <span>熟記</span>
+              <small>不再複習</small>
             </button>
-          ))}
-          {/* 已熟記：這張卡以後不再出現（可在單字列表取消） */}
-          <button className="grade mastered" onClick={markMastered}>
-            <span>熟記</span>
-            <small>不再複習</small>
-          </button>
-        </div>
-      ) : (
-        <div className="grades">
-          <button className="primary show" onClick={() => setFlipped(true)}>
-            顯示答案
-          </button>
-        </div>
+          </div>
+        </>
       )}
     </section>
   )
