@@ -3,6 +3,7 @@ import { GRADES, buildQueue, newState, previewLabel, schedule } from '../srs.js'
 import { loadCards, loadReviews, saveReview, setMastered } from '../reviews.js'
 import { TYPING_REPS, buildQuestion } from '../quiz.js'
 import { scheduleSync } from '../sync.js'
+import { loadSettings } from '../settings.js'
 import { speak } from '../speak.js'
 import Question from './Question.jsx'
 import WordFamily from './WordFamily.jsx'
@@ -49,8 +50,8 @@ export default function Review() {
     setQuestion(q)
     setResult(null)
     window.scrollTo(0, 0)
-    // 題目就是英文單字時念一次；其他題型等作答後再念，才不會洩漏答案
-    if (q?.dir === 'en2zh') speak(next.word)
+    // 有開自動發音時：題目就是英文單字就念一次；其他題型等作答後再念，才不會洩漏答案
+    if (q?.dir === 'en2zh' && loadSettings().autoSpeak) speak(next.word)
   }
 
   function start() {
@@ -65,7 +66,7 @@ export default function Review() {
   function answer(r) {
     setResult(r)
     window.scrollTo(0, 0)
-    if (question.dir !== 'en2zh') speak(card.word)
+    if (question.dir !== 'en2zh' && loadSettings().autoSpeak) speak(card.word)
   }
 
   function grade(g) {
